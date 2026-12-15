@@ -171,7 +171,7 @@
       id: "b32b", title: "3.2.2 Petunjuk Prestasi Utama (KPI)", short: "3.2.2 KPI",
       blocks: [
         {
-          type: "ratio", id: "kpi1", target: 92, pic: "BPPL", total: true, kpi: true, label: "Pengambilan",
+          type: "ratio", id: "kpi1", target: 92, pic: "BPL/BPPL", total: true, kpi: true, label: "Pengambilan",
           title: "1. Pengambilan pelajar sepenuh masa mencapai 92% daripada sasaran",
           parts: [
             { k: "s1", label: `Sesi 1/${D}`, x: "Bil. Sasaran Pengambilan (X1)", y: "Bil. Pengambilan Pelajar (Y1)" },
@@ -180,7 +180,7 @@
           extras: [TA("tindakan", "Program yang tidak capai 92% & tindakan yang diambil")]
         },
         {
-          type: "ratio", id: "kpi2", target: 93, pic: "BPPL", total: true, kpi: true, label: "Enrolmen",
+          type: "ratio", id: "kpi2", target: 93, pic: "BPL/BPPL", total: true, kpi: true, label: "Enrolmen",
           title: "2. Enrolmen pelajar mencapai 93% berbanding kapasiti latihan",
           parts: [
             { k: "s1", label: `Sesi 1/${D}`, x: "Kapasiti Latihan (X1)", y: "Enrolmen Pelajar (Y1)" },
