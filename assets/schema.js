@@ -276,7 +276,7 @@
       ]
     },
     {
-      id: "b34", title: "3.4 – 3.6 Ketidakakuran, Pemantauan & Audit", short: "3.4–3.6 Audit",
+      id: "b34", title: "3.4 – 3.6 Ketidakakuran, Pemantauan & Audit", short: "3.4–3.6 Audit", pic: "KAD JTM / ADTEC JTM",
       blocks: [
         {
           type: "dyn", id: "audit_dalam", title: `(i) Laporan Keputusan Audit Dalam ${D}`,
