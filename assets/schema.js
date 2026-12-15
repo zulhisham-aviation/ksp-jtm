@@ -305,7 +305,7 @@
       ]
     },
     {
-      id: "b37", title: "3.7 Prestasi Pembekal Luaran", short: "3.7 Pembekal",
+      id: "b37", title: "3.7 Prestasi Pembekal Luaran", short: "3.7 Pembekal", pic: "BKP",
       blocks: [
         {
           type: "grid", id: "pembekal", title: `Markah pencapaian pembekal (${D}) — Skala 1–5`,
