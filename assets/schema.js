@@ -353,7 +353,14 @@
             { id: "pc", label: "% tidak pernah hadir", kind: "calc", unit: "%", calc: g => pct(g("c"), (g("a") || 0) + (g("b") || 0) + (g("c") || 0)) }]
         },
         {
-          type: "fields", id: "kewangan", title: "4.2 Peruntukan Kewangan (Money)", main: "pct", label: "Perbelanjaan",
+          type: "fields", id: "kewangan_p46", title: "4.2 (i) Peruntukan Kewangan P46 (Belanja Pembangunan)", main: "pct", label: "Perbelanjaan P46",
+          fields: [N("asal", "Peruntukan asal (RM)", { step: "0.01" }), N("belanja", "Perbelanjaan (RM)", { step: "0.01" }),
+            { id: "pct", label: "Peratus perbelanjaan", kind: "calc", unit: "%", calc: g => pct(g("belanja"), g("asal")) },
+            TA("tindakan", "Tindakan (sekiranya ada)")]
+        },
+        {
+          // ID "kewangan" dikekalkan supaya data sedia ada dipaparkan sebagai B46
+          type: "fields", id: "kewangan", title: "4.2 (ii) Peruntukan Kewangan B46 (Belanja Mengurus)", main: "pct", label: "Perbelanjaan B46",
           fields: [N("asal", "Peruntukan asal (RM)", { step: "0.01" }), N("belanja", "Perbelanjaan (RM)", { step: "0.01" }),
             { id: "pct", label: "Peratus perbelanjaan", kind: "calc", unit: "%", calc: g => pct(g("belanja"), g("asal")) },
             TA("tindakan", "Tindakan (sekiranya ada)")]
