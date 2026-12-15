@@ -138,7 +138,7 @@
           fields: [N("pct", "Status Pencapaian", { unit: "%", max: 100 }), TINDAKAN]
         },
         {
-          type: "fields", id: "pp2", label: "Piagam: Pengesahan ≤8 mgg", target: 100, main: "pct", pic: "BKKL",
+          type: "fields", id: "pp2", label: "Piagam: Pengesahan ≤8 mgg", target: 100, main: "pct", pic: "BKT/BKKL",
           title: "2. Pelajar disahkan layak dianugerahkan sijil/diploma oleh jawatankuasa dalam tempoh 8 minggu",
           note: "Petunjuk: ≤ 8 minggu = 100%; > 8 minggu = 0%",
           fields: [N("pct", "Status Pencapaian", { unit: "%", max: 100 }), TINDAKAN]
