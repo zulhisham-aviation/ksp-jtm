@@ -214,8 +214,8 @@
           extras: [TINDAKAN]
         },
         {
-          type: "fields", id: "kpi6", target: 88, main: "pct", pic: "CESS", kpi: true, label: "Kebolehpasaran",
-          title: "6. Kebolehpasaran graduan mencapai 88% selepas 6 bulan tamat pengajian",
+          type: "fields", id: "kpi6", target: 90, main: "pct", pic: "BPP/CESS", kpi: true, label: "Kebolehpasaran",
+          title: "6. Kebolehpasaran graduan mencapai 90% selepas 6 bulan tamat pengajian",
           fields: [
             N("pct", "Peratus kebolehpasaran graduan selepas 6 bulan", { unit: "%", max: 100 }),
             N("awal", "Peratus pelajar dapat pekerjaan sebelum tamat pengajian (rujuk SKPG)", { unit: "%", max: 100 }),
