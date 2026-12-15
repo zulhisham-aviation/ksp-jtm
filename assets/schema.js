@@ -389,7 +389,7 @@
       ]
     },
     {
-      id: "c5", title: "5. Keberkesanan Tindakan Pengurusan Risiko & Peluang", short: "5. Risiko",
+      id: "c5", title: "5. Keberkesanan Tindakan Pengurusan Risiko & Peluang", short: "5. Risiko", pic: "Pegawai Daftar Risiko (JTM/ADTEC JTM)",
       blocks: [
         {
           type: "grid", id: "risiko", wide: true,
