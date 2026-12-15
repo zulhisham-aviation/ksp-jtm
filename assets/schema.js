@@ -373,7 +373,7 @@
             T("perisian", "Perisian (%)", { short: true }), T("ulasan", "Ulasan jika < 100%")]
         },
         {
-          type: "grid", id: "bahan", title: "4.4 Bahan (Material) — Peratus lengkap (%)",
+          type: "grid", id: "bahan", pic: "BKT / ADTEC JTM", title: "4.4 Bahan (Material) — Peratus lengkap (%)",
           note: "WIM, Silibus dan PA diisi oleh BKT JTM — kampus boleh tulis 'TB'. PKK: Penilaian Kerja Kursus; MO: Module Outline.",
           rowHead: "Kluster", rows: KLUSTER,
           cols: [T("wim", "WIM", { short: true, value: "TB" }), T("silibus", "Silibus", { short: true, value: "TB" }),
