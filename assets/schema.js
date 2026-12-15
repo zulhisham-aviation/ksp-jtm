@@ -381,7 +381,7 @@
             T("pkk", "Pembangunan PKK rujuk MO (%)", { short: true }), T("ulasan", "Ulasan jika < 100%")]
         },
         {
-          type: "grid", id: "kaedah", title: "4.5 Kaedah (Method)", rowHead: "Perkara",
+          type: "grid", id: "kaedah", pic: "BKKL/CESS", title: "4.5 Kaedah (Method)", rowHead: "Perkara",
           rows: ["Pelaksanaan SLaPB – Persijilan Program Penuh", "Persijilan Program Modular / Micro-Credential",
             "Pelaksanaan ADI – Persijilan Program Penuh", "Pelaksanaan Pusat Penilaian Amali – PPT"],
           cols: [N("bil", "Bil. Program"), T("ulasan", "Ulasan")], sum: ["bil"]
