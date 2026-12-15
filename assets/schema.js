@@ -195,7 +195,7 @@
           extras: [TINDAKAN]
         },
         {
-          type: "ratio", id: "kpi4", target: 85, pic: "BKKL", total: true, kpi: true, label: "Kelulusan Sijil",
+          type: "ratio", id: "kpi4", target: 85, pic: "BKT/BKKL", total: true, kpi: true, label: "Kelulusan Sijil",
           title: "4. Kelulusan pelajar layak dianugerahkan Sijil/Diploma sekurang-kurangnya 85% (JTM & JPK)",
           parts: [
             { k: "s1", label: `Sesi keluaran 2/${D1}`, x: "Bil. Pelajar (X1)", y: "Bil. lulus & layak dianugerahkan (Y1)" },
@@ -204,7 +204,7 @@
           extras: [TINDAKAN]
         },
         {
-          type: "ratio", id: "kpi5", target: 55, pic: "BKKL", total: true, kpi: true, label: "Persijilan Prof.",
+          type: "ratio", id: "kpi5", target: 55, pic: "BKT/BKKL", total: true, kpi: true, label: "Persijilan Prof.",
           title: "5. Kelulusan pelajar peperiksaan persijilan profesional mencapai 55%",
           parts: [
             // KSP 2026 ikut Excel induk (Sesi 1/2025 & 2/2025); mulai KSP 2027: Sesi 2/(N-2) & 1/(N-1)
