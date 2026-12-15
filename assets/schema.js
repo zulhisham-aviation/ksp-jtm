@@ -132,7 +132,7 @@
       id: "b32a", title: "3.2.1 Piagam Pelanggan", short: "3.2.1 Piagam",
       blocks: [
         {
-          type: "fields", id: "pp1", label: "Piagam: Tawaran ≥3 mgg", target: 100, main: "pct", pic: "BPPL",
+          type: "fields", id: "pp1", label: "Piagam: Tawaran ≥3 mgg", target: 100, main: "pct", pic: "BPL/BPPL",
           title: "1. Mengeluarkan tawaran kemasukan Kursus Sepenuh Masa selewat-lewatnya 3 minggu sebelum kursus bermula",
           note: "Petunjuk: ≥ 3 minggu = 100%; < 3 minggu = 0%",
           fields: [N("pct", "Status Pencapaian", { unit: "%", max: 100 }), TINDAKAN]
