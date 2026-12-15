@@ -144,13 +144,13 @@
           fields: [N("pct", "Status Pencapaian", { unit: "%", max: 100 }), TINDAKAN]
         },
         {
-          type: "ratio", id: "pp3", label: "Piagam: Surat KJP", target: 100, pic: "CESS",
+          type: "ratio", id: "pp3", label: "Piagam: Surat KJP", target: 100, pic: "UJI/CESS",
           title: "3. Surat tawaran KJP dikeluarkan selewat-lewatnya 3 hari sebelum kursus bermula",
           parts: [{ k: "a", x: "Bilangan kursus KJP (x)", y: "Bil. surat tawaran dikeluarkan ≥ 3 hari sebelum kursus (y)" }],
           extras: [TINDAKAN]
         },
         {
-          type: "ratio", id: "pp4", label: "Piagam: Sijil KJP", target: 100, pic: "CESS",
+          type: "ratio", id: "pp4", label: "Piagam: Sijil KJP", target: 100, pic: "UJI/CESS",
           title: "4. Peserta KJP dengan kehadiran > 80% mendapat sijil dalam tempoh 7 hari selepas tamat kursus",
           parts: [{ k: "a", x: "Bil. peserta mencapai 80% kehadiran (x)", y: "Bil. yang mendapat sijil dalam 7 hari (y)" }],
           extras: [TINDAKAN]
