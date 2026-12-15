@@ -366,7 +366,7 @@
             TA("tindakan", "Tindakan (sekiranya ada)")]
         },
         {
-          type: "grid", id: "mesin", title: "4.3 Infrastruktur Latihan (Machine) — Peratus lengkap (%)",
+          type: "grid", id: "mesin", pic: "ADTEC JTM", title: "4.3 Infrastruktur Latihan (Machine) — Peratus lengkap (%)",
           note: "Isi peratus (0–100) atau 'TB' jika tidak berkaitan.",
           rowHead: "Kluster", rows: KLUSTER,
           cols: [T("program", "Program"), T("mesin", "Mesin (%)", { short: true }), T("peralatan", "Peralatan (%)", { short: true }),
