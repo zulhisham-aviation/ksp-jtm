@@ -10,8 +10,9 @@
 
   // senarai tahun: dari 2026 hingga tahun semasa / tahun dalam config
   const thisYear = new Date().getFullYear();
-  const years = []; for (let y = Math.max(KSP.TAHUN, thisYear); y >= 2026; y--) years.push(y);
-  $("yearSel").innerHTML = years.map(y => `<option ${y === tahun ? "selected" : ""}>${y}</option>`).join("");
+  const yEnd = Math.max(C.TAHUN_AKHIR || KSP.TAHUN, KSP.TAHUN, thisYear), yStart = C.TAHUN_MULA || 2026;
+  const years = []; for (let y = yEnd; y >= yStart; y--) years.push(y);
+  $("yearSel").innerHTML = years.map(y => `<option value="${y}" ${y === tahun ? "selected" : ""}>KSP ${y}</option>`).join("");
   const setYearLabels = () => { $("yr").textContent = $("yr2").textContent = tahun; };
   setYearLabels();
   $("yearSel").onchange = () => { tahun = Number($("yearSel").value); setYearLabels(); demo ? show() : load(sessionStorage.getItem("ksp-key")); };
