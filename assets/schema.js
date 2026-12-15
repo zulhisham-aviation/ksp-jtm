@@ -189,7 +189,7 @@
           extras: [TINDAKAN]
         },
         {
-          type: "ratio", id: "kpi3", target: 100, pic: "CESS", kpi: true, label: "Peserta KJP",
+          type: "ratio", id: "kpi3", target: 100, pic: "UJI/CESS", kpi: true, label: "Peserta KJP",
           title: "3. Jumlah peserta Kursus Jangka Pendek (KJP) mengikut sasaran kampus setahun",
           parts: [{ k: "a", label: `Januari – Disember ${D}`, x: "Sasaran peserta KJP (bilangan)", y: "Jumlah peserta KJP (bilangan)" }],
           extras: [TINDAKAN]
