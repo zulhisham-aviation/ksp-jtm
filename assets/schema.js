@@ -230,7 +230,7 @@
       id: "b33", title: "3.3 Prestasi Proses & Keakuran Produk/Perkhidmatan", short: "3.3 Kajian",
       blocks: [
         {
-          type: "ratio", id: "k1", direct: true, label: "Kajian SPePL", target: 100, pic: "BPPL", total: true,
+          type: "ratio", id: "k1", direct: true, label: "Kajian SPePL", target: 100, pic: "BPL/BPPL", total: true,
           title: "1. Kajian Sistem Pengurusan e-Penilaian Latihan (SPePL)",
           parts: [
             { k: "s1", label: `Sesi 1/${D}`, x: "Jumlah pelajar", y: "Bil. pelajar membuat penilaian" },
