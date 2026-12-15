@@ -328,13 +328,13 @@
       id: "c4", title: "4. Kecukupan Sumber (5M)", short: "4. Sumber 5M",
       blocks: [
         {
-          type: "fields", id: "jawatan", title: "4.1 (i) Sumber Manusia — Peratus pengisian jawatan", main: "pct", label: "Pengisian Jawatan",
+          type: "fields", id: "jawatan", pic: "BKP JTM / ADTEC JTM", title: "4.1 (i) Sumber Manusia — Peratus pengisian jawatan", main: "pct", label: "Pengisian Jawatan",
           fields: [N("lulus", "Kelulusan bilangan penjawatan"), N("isi", "Pengisian jawatan sedia ada"),
             { id: "pct", label: "Peratus pengisian jawatan", kind: "calc", unit: "%", calc: g => pct(g("isi"), g("lulus")) },
             TA("tindakan", "Tindakan")]
         },
         {
-          type: "fields", id: "dv", title: "4.1 (ii) Bilangan Pegawai Gred DV mengikut kelayakan tertinggi Sijil Kompeten",
+          type: "fields", id: "dv", pic: "BKP JTM / ADTEC JTM", title: "4.1 (ii) Bilangan Pegawai Gred DV mengikut kelayakan tertinggi Sijil Kompeten",
           fields: [N("jumlah", "Bilangan Pegawai Gred DV")]
         },
         {
@@ -346,21 +346,21 @@
           sum: ["dalam", "bukan", "jumlah"]
         },
         {
-          type: "fields", id: "kursus", title: `4.1 (iii) Statistik kehadiran kursus setahun (${D})`,
+          type: "fields", id: "kursus", pic: "BKP JTM / ADTEC JTM", title: `4.1 (iii) Statistik kehadiran kursus setahun (${D})`,
           fields: [N("a", "Bil. pegawai hadir ≥ 40 jam"), N("b", "Bil. pegawai hadir < 40 jam"), N("c", "Bil. pegawai tidak pernah hadir kursus"),
             { id: "pa", label: "% ≥ 40 jam", kind: "calc", unit: "%", calc: g => pct(g("a"), (g("a") || 0) + (g("b") || 0) + (g("c") || 0)) },
             { id: "pb", label: "% < 40 jam", kind: "calc", unit: "%", calc: g => pct(g("b"), (g("a") || 0) + (g("b") || 0) + (g("c") || 0)) },
             { id: "pc", label: "% tidak pernah hadir", kind: "calc", unit: "%", calc: g => pct(g("c"), (g("a") || 0) + (g("b") || 0) + (g("c") || 0)) }]
         },
         {
-          type: "fields", id: "kewangan_p46", title: "4.2 (i) Peruntukan Kewangan P46 (Belanja Pembangunan)", main: "pct", label: "Perbelanjaan P46",
+          type: "fields", id: "kewangan_p46", pic: "BKP JTM / ADTEC JTM", title: "4.2 (i) Peruntukan Kewangan P46 (Belanja Pembangunan)", main: "pct", label: "Perbelanjaan P46",
           fields: [N("asal", "Peruntukan asal (RM)", { step: "0.01" }), N("belanja", "Perbelanjaan (RM)", { step: "0.01" }),
             { id: "pct", label: "Peratus perbelanjaan", kind: "calc", unit: "%", calc: g => pct(g("belanja"), g("asal")) },
             TA("tindakan", "Tindakan (sekiranya ada)")]
         },
         {
           // ID "kewangan" dikekalkan supaya data sedia ada dipaparkan sebagai B46
-          type: "fields", id: "kewangan", title: "4.2 (ii) Peruntukan Kewangan B46 (Belanja Mengurus)", main: "pct", label: "Perbelanjaan B46",
+          type: "fields", id: "kewangan", pic: "BKP JTM / ADTEC JTM", title: "4.2 (ii) Peruntukan Kewangan B46 (Belanja Mengurus)", main: "pct", label: "Perbelanjaan B46",
           fields: [N("asal", "Peruntukan asal (RM)", { step: "0.01" }), N("belanja", "Perbelanjaan (RM)", { step: "0.01" }),
             { id: "pct", label: "Peratus perbelanjaan", kind: "calc", unit: "%", calc: g => pct(g("belanja"), g("asal")) },
             TA("tindakan", "Tindakan (sekiranya ada)")]
