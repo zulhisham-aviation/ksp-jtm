@@ -77,7 +77,7 @@
       ]
     },
     {
-      id: "b31", title: "3.1 Kepuasan Pelanggan & Maklum Balas", short: "3.1 Pelanggan",
+      id: "b31", title: "3.1 Kepuasan & Maklum Balas Pelanggan", short: "3.1 Pelanggan",
       blocks: [
         {
           type: "grid", id: "aduan_ringkas", title: `3.1.1 (i) Ringkasan aduan ${D} mengikut kategori & tempoh selesai`,
