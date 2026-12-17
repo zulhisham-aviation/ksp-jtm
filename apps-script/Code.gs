@@ -14,6 +14,11 @@
 const SHEET_DATA = 'Hantaran';   // helaian data ikut tahun: 'Hantaran 2026', 'Hantaran 2027', ...
 const SHEET_LOG = 'Log';
 const SHEET_SET = 'Tetapan';
+const SHEET_PB = 'Penambahbaikan';   // helaian Perkara 6 ikut tahun: 'Penambahbaikan 2026', ...
+const PB_PERKARA = ['Aduan Pelanggan', 'Maklum balas Pelanggan', 'Objektif Kualiti', 'Petunjuk Prestasi Utama (KPI)',
+  'Prestasi proses dan keakuran produk dan perkhidmatan', 'Audit dalaman', 'Prestasi pembekal',
+  'Kecukupan sumber', 'Pengurusan risiko dan peluang', 'Lain-lain (nyatakan)'];
+const PB_HEADERS = ['No Rujukan', 'Kampus', 'Tahun', 'Bil', 'Perkara', 'Isu', 'Cadangan Penambahbaikan', 'Tarikh Hantar'];
 const TZ = 'Asia/Kuala_Lumpur';
 const CHUNK = 45000;  // had sel Google Sheet ialah 50,000 aksara
 const JSON_COLS = 4;
@@ -98,6 +103,7 @@ function doPost(e) {
     sh.getRange(rowNo, 10, 1, SUMMARY.length - 1).setNumberFormat('0.0').setValues([SUMMARY.slice(0, -1).map(c => s[c[0]] === '' || s[c[0]] === undefined ? '' : Number(s[c[0]]))]);
 
     SpreadsheetApp.getActive().getSheetByName(SHEET_LOG).appendRow([now, ref, kampus, tahun, safe(d['asas.penyedia']), safe(d['asas.emel'])]);
+    try { pbTulis(tahun, kampus, pbBaris(ref, kampus, tahun, d, now)); } catch (err) { }
 
     if (NOTIFY_EMAIL) {
       try { MailApp.sendEmail(NOTIFY_EMAIL, 'Laporan KSP ' + tahun + ' — ' + kampus, kampus + (updated ? ' mengemas kini' : ' menghantar') + ' laporan KSP.\nNo. rujukan: ' + ref + '\nPenyedia: ' + d['asas.penyedia'] + ' (' + d['asas.emel'] + ')\nMasa: ' + now); } catch (err) { }
@@ -141,6 +147,7 @@ function padam(body) {
   if (idx < 0) return out({ ok: false, error: 'Hantaran tidak dijumpai' });
   const ref = keys[idx][0];
   sh.deleteRow(idx + 2);
+  try { pbTulis(tahun, kampus, []); } catch (err) { }
   const now = Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm');
   ss.getSheetByName(SHEET_LOG).appendRow([now, ref, kampus, tahun, 'DIPADAM oleh urus setia', safe(body.oleh || '')]);
   return out({ ok: true, ref: ref, time: now });
@@ -156,6 +163,9 @@ function doGet(e) {
   if (!key || p.key !== key) return out({ ok: false, error: 'Kunci tidak sah' });
   const sh = dataSheet(p.tahun || new Date().getFullYear(), false);
   if (!sh) return out({ ok: true, rows: [] });
+  if (!SpreadsheetApp.getActive().getSheetByName(SHEET_PB + ' ' + (p.tahun || new Date().getFullYear()))) {
+    try { binaPenambahbaikan(p.tahun || new Date().getFullYear()); } catch (err) { }
+  }
   const last = sh.getLastRow();
   if (last < 2) return out({ ok: true, rows: [] });
   const vals = sh.getRange(2, 1, last - 1, HEADERS.length).getDisplayValues();
@@ -185,6 +195,77 @@ function dataSheet(tahun, create) {
   sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#12305a').setFontColor('#ffffff');
   sh.setFrozenRows(1); sh.setFrozenColumns(2);
   return sh;
+}
+
+/* ---------------- Perkara 6: Peluang Penambahbaikan (helaian berasingan) ---------------- */
+const PB_KOSONG = /^\s*(tiada|-+|–|—|nil|n\/?a|tidak berkaitan|tb|none)?\s*\.?\s*$/i;
+
+function pbBaris(ref, kampus, tahun, d, masa) {
+  const rows = [];
+  PB_PERKARA.forEach((perkara, i) => {
+    const isu = String(d['peluang.' + i + '.isu'] || '').trim(), cad = String(d['peluang.' + i + '.cadangan'] || '').trim();
+    if (PB_KOSONG.test(isu) && PB_KOSONG.test(cad)) return;
+    rows.push([ref, kampus, tahun, i + 1, perkara, safeLong(isu), safeLong(cad), masa]);
+  });
+  return rows;
+}
+
+function pbSheet(tahun) {
+  const ss = SpreadsheetApp.getActive(), name = SHEET_PB + ' ' + tahun;
+  let sh = ss.getSheetByName(name);
+  if (sh) return sh;
+  sh = ss.insertSheet(name);
+  sh.getRange(1, 1, 1, PB_HEADERS.length).setValues([PB_HEADERS]).setFontWeight('bold').setBackground('#12305a').setFontColor('#ffffff');
+  sh.setFrozenRows(1); sh.setColumnWidth(2, 260); sh.setColumnWidth(5, 260); sh.setColumnWidth(6, 380); sh.setColumnWidth(7, 380);
+  sh.getRange('F:G').setWrap(true);
+  return sh;
+}
+
+// Ganti semua baris Perkara 6 bagi satu kampus (hantaran baharu, kemas kini atau padam)
+function pbTulis(tahun, kampus, rows) {
+  const sh = pbSheet(tahun);
+  const last = sh.getLastRow();
+  if (last > 1) {
+    const k = sh.getRange(2, 2, last - 1, 1).getDisplayValues();
+    for (let i = k.length - 1; i >= 0; i--) if (k[i][0] === kampus) sh.deleteRow(i + 2);
+  }
+  if (rows.length) {
+    const start = sh.getLastRow() + 1;
+    sh.getRange(start, 1, rows.length, PB_HEADERS.length).setNumberFormat('@').setValues(rows.map(r => r.map(String)));
+    sh.getRange(start, 1, rows.length, PB_HEADERS.length).setVerticalAlignment('top');
+  }
+}
+
+// Bina semula helaian Perkara 6 daripada semua hantaran sedia ada bagi satu tahun
+function binaPenambahbaikan(tahun) {
+  tahun = tahun || Math.max(2026, new Date().getFullYear());
+  const sh = dataSheet(tahun, false);
+  const pb = pbSheet(tahun);
+  if (pb.getLastRow() > 1) pb.getRange(2, 1, pb.getLastRow() - 1, PB_HEADERS.length).clearContent();
+  if (!sh || sh.getLastRow() < 2) return 0;
+  const vals = sh.getRange(2, 1, sh.getLastRow() - 1, HEADERS.length).getDisplayValues();
+  const j0 = BASE.length + SUMMARY.length;
+  let all = [];
+  vals.forEach(r => {
+    let d = {};
+    try { d = JSON.parse(r.slice(j0, j0 + JSON_COLS).join('')); } catch (err) { return; }
+    all = all.concat(pbBaris(r[0], r[1], r[2], d, r[7]));
+  });
+  if (all.length) {
+    pb.getRange(2, 1, all.length, PB_HEADERS.length).setNumberFormat('@').setValues(all.map(x => x.map(String)));
+    pb.getRange(2, 1, all.length, PB_HEADERS.length).setVerticalAlignment('top');
+  }
+  return all.length;
+}
+
+// Jalankan sekali secara manual jika perlu: bina semula Perkara 6 bagi semua tahun
+function binaSemuaPenambahbaikan() {
+  tahunAda().forEach(y => Logger.log('Penambahbaikan ' + y + ': ' + binaPenambahbaikan(y) + ' baris'));
+}
+
+function safeLong(v) {
+  v = String(v === undefined || v === null ? '' : v).slice(0, 5000);
+  return /^[=+\-@]/.test(v) ? "'" + v : v;
 }
 
 function out(o) {
