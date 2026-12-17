@@ -68,7 +68,7 @@
     $("login").hidden = true; $("app").hidden = false; $("demoBanner").hidden = !demo;
     $("lastLoad").textContent = "Dikemas kini " + new Date().toLocaleString("ms-MY", { dateStyle: "short", timeStyle: "short" });
     rows.forEach(r => { r.comp = KSP.computeAll(r.data); });
-    hero(); tiles(); kpiChart(); zoneChart(); aduanChart(); rumusanChart(); auditChart(); leader(); heat();
+    hero(); tiles(); kpiChart(); zoneChart(); aduanChart(); rumusanChart(); auditChart(); leader(); heat(); pbChart(); pbTable();
   }
 
   function hero() {
@@ -279,6 +279,48 @@
   };
   $("btnJson").onclick = () => download(`Data_KSP_${tahun}.json`, JSON.stringify(rows.map(({ comp, ...r }) => r), null, 1), "application/json");
 
+  /* ---------- Perkara 6: Peluang Penambahbaikan ---------- */
+  const PB_KOSONG = /^\s*(tiada|-+|–|—|nil|n\/?a|tidak berkaitan|tb|none)?\s*\.?\s*$/i;
+  const pbRows = () => (KSP.getBlock("peluang") || { rows: [] }).rows;
+  $("pbPerkara").innerHTML += pbRows().map((p, i) => `<option value="${i}">${R.esc(p)}</option>`).join("");
+  function pbList() {
+    const out = [];
+    rows.forEach(r => pbRows().forEach((p, i) => {
+      const isu = String(r.data[`peluang.${i}.isu`] || "").trim(), cad = String(r.data[`peluang.${i}.cadangan`] || "").trim();
+      if (PB_KOSONG.test(isu) && PB_KOSONG.test(cad)) return;
+      out.push({ kampus: r.kampus, zone: zoneOf(r.kampus), i, perkara: p, isu: PB_KOSONG.test(isu) ? "" : isu, cadangan: PB_KOSONG.test(cad) ? "" : cad });
+    }));
+    return out.sort((a, b) => a.i - b.i || a.kampus.localeCompare(b.kampus));
+  }
+  function pbChart() {
+    const L = pbList(), labels = pbRows();
+    const n = labels.map((_, i) => new Set(L.filter(x => x.i === i).map(x => x.kampus)).size);
+    const sel = $("pbPerkara").value;
+    chart("chPb", {
+      type: "bar",
+      data: { labels: labels.map(l => l.replace("Prestasi proses dan keakuran produk dan perkhidmatan", "Proses & keakuran produk").replace("Petunjuk Prestasi Utama (KPI)", "KPI").replace("Pengurusan risiko dan peluang", "Risiko & peluang")),
+        datasets: [{ label: "Bil. kampus", data: n, backgroundColor: labels.map((_, i) => sel === "" || String(i) === sel ? COL.s1 : COL.grey), borderRadius: 4, barThickness: 16 }] },
+      options: { indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { display: false },
+          tooltip: { callbacks: { title: c => labels[c[0].dataIndex], label: c => `${c.raw} kampus` } } },
+        scales: { x: axis({ beginAtZero: true, ticks: { precision: 0, padding: 6 } }), y: axis({ grid: { display: false }, ticks: { autoSkip: false, padding: 6 } }) },
+        onClick: (e, el) => { if (!el.length) return; const v = String(el[0].index); $("pbPerkara").value = $("pbPerkara").value === v ? "" : v; pbChart(); pbTable(); } }
+    });
+  }
+  function pbTable() {
+    const q = $("pbQ").value.toLowerCase(), pv = $("pbPerkara").value;
+    const L = pbList().filter(x => (pv === "" || String(x.i) === pv) && (!q || `${x.kampus} ${x.isu} ${x.cadangan}`.toLowerCase().includes(q)));
+    $("pbCount").textContent = `· ${L.length} maklum balas daripada ${new Set(L.map(x => x.kampus)).size} kampus`;
+    $("pbTbl").innerHTML = `<thead><tr><th>Bil</th><th>Perkara</th><th>Kampus</th><th>Isu</th><th>Cadangan Penambahbaikan</th></tr></thead><tbody>` +
+      (L.length ? L.map((x, k) => `<tr><td>${k + 1}</td><td><span class="pk">${R.esc(x.perkara)}</span></td><td class="k">${R.esc(short(x.kampus))}<div class="zone-tag">${R.esc(x.zone)}</div></td><td class="txt">${R.esc(x.isu) || '<span class="muted">–</span>'}</td><td class="txt">${R.esc(x.cadangan) || '<span class="muted">–</span>'}</td></tr>`).join("")
+        : `<tr><td colspan="5" class="muted">Tiada maklum balas Perkara 6 bagi pilihan ini.</td></tr>`) + "</tbody>";
+  }
+  $("pbQ").addEventListener("input", pbTable);
+  $("pbPerkara").addEventListener("input", () => { pbChart(); pbTable(); });
+  $("btnPbCsv").onclick = () => {
+    const lines = [["Bil", "Perkara", "Kampus", "Wilayah", "Isu", "Cadangan Penambahbaikan"]].concat(pbList().map((x, k) => [k + 1, x.perkara, x.kampus, x.zone, x.isu, x.cadangan]));
+    download(`Penambahbaikan_KSP_${tahun}.csv`, "\ufeff" + lines.map(l => l.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n"), "text/csv");
+  };
+
   /* ---------- data contoh ---------- */
   function sample() {
     let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
@@ -295,6 +337,7 @@
       for (let r = 0; r < 11; r++) { d[`aduan_kategori.${r}.s_sispaa`] = ri(0, r === 10 ? 6 : 3); d[`aduan_kategori.${r}.s_lain`] = ri(0, 2); if (rnd() > .8) d[`aduan_kategori.${r}.t_sispaa`] = 1; }
       d["audit_dalam.__n"] = 2; d["audit_dalam.0.ofi"] = ri(0, 3); d["audit_dalam.0.ncr"] = ri(0, 2); d["audit_dalam.1.ofi"] = ri(0, 2); d["audit_dalam.1.ncr"] = ri(0, 1);
       d["audit_luar.__n"] = 1; d["audit_luar.0.ofi"] = ri(0, 2); d["audit_luar.0.ncr"] = ri(0, 1);
+      if (rnd() > .4) { const i = ri(0, 9); d[`peluang.${i}.isu`] = "Contoh isu bagi " + KSP.getBlock("peluang").rows[i]; d[`peluang.${i}.cadangan`] = "Contoh cadangan penambahbaikan"; }
       d.rumusan = KSP.getBlock("rumusan").options[rnd() > .65 ? 0 : rnd() > .1 ? 1 : 2];
       return { kampus: k, ref: `KSP${KSP.TAHUN}-${String(idx + 1).padStart(3, "0")}`, penyedia: d["asas.penyedia"], emel: d["asas.emel"], time: `${String(ri(1, 3)).padStart(2, "0")}/12/${KSP.TAHUN} ${ri(8, 17)}:${ri(10, 59)}`, data: d };
     });

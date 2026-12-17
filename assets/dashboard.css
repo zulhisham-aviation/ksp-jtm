@@ -72,3 +72,14 @@
 .tbl.heat td:last-child { white-space: nowrap; }
 .tbl.heat td:last-child .btn { display: block; width: 100%; margin: 2px 0; text-align: center; }
 .btn.tiny.del { margin-left: 0; }
+
+/* Perkara 6 */
+.pb-sec { margin-top: 16px; }
+.pb-wrap { max-height: 520px; overflow: auto; }
+.tbl.pb th, .tbl.pb td { text-align: left; vertical-align: top; }
+.tbl.pb td.txt { white-space: pre-wrap; min-width: 220px; line-height: 1.45; }
+.tbl.pb td.k { min-width: 150px; font-weight: 600; }
+.tbl.pb td.k .zone-tag { font-weight: 400; }
+.tbl.pb .pk { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #eaf2fc; color: #12305a; white-space: nowrap; }
+.tbl.pb thead th { position: sticky; top: 0; background: #f4f6f9; z-index: 1; }
+@media print { .pb-wrap { max-height: none; overflow: visible; } }
