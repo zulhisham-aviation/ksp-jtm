@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard KSP — JTM</title>
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="../assets/style.css?v=31">
-  <link rel="stylesheet" href="../assets/dashboard.css?v=31">
+  <link rel="stylesheet" href="../assets/style.css?v=32">
+  <link rel="stylesheet" href="../assets/dashboard.css?v=32">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body class="dash">
@@ -115,6 +115,25 @@
       <div class="legend small"><span class="dot st-ok"></span>✔ Capai sasaran <span class="dot st-warn"></span>▲ ≥ 90% sasaran <span class="dot st-bad"></span>▼ &lt; 90% sasaran <span class="dot st-none"></span>Tiada data</div>
       <div class="tbl-wrap"><table class="tbl heat" id="heat"></table></div>
     </div>
+
+    <!-- PERKARA 6: PELUANG PENAMBAHBAIKAN -->
+    <section class="grid-3 pb-sec">
+      <div class="panel">
+        <div class="panel-h"><h2>Peluang penambahbaikan mengikut perkara</h2><span class="hint">Bil. kampus · klik bar untuk tapis</span></div>
+        <div class="chart-box tall"><canvas id="chPb" aria-label="Bilangan peluang penambahbaikan mengikut perkara"></canvas></div>
+      </div>
+      <div class="panel span2">
+        <div class="panel-h wrap">
+          <h2>6. Peluang Penambahbaikan — maklum balas kampus <span class="hint" id="pbCount"></span></h2>
+          <div class="filters">
+            <input type="search" id="pbQ" placeholder="Cari kampus / isu / cadangan…">
+            <select id="pbPerkara"><option value="">Semua perkara</option></select>
+            <button class="btn tiny" id="btnPbCsv" type="button">⬇ CSV</button>
+          </div>
+        </div>
+        <div class="tbl-wrap pb-wrap"><table class="tbl pb" id="pbTbl"></table></div>
+      </div>
+    </section>
   </main>
 
   <div id="report" class="report" hidden>
@@ -135,9 +154,9 @@
 
   <div id="tip" class="tip" hidden></div>
 
-  <script src="../assets/config.js?v=31"></script>
-  <script src="../assets/schema.js?v=31"></script>
-  <script src="../assets/render.js?v=31"></script>
-  <script src="../assets/dashboard.js?v=31"></script>
+  <script src="../assets/config.js?v=32"></script>
+  <script src="../assets/schema.js?v=32"></script>
+  <script src="../assets/render.js?v=32"></script>
+  <script src="../assets/dashboard.js?v=32"></script>
 </body>
 </html>
