@@ -14,6 +14,7 @@
 const SHEET_DATA = 'Hantaran';   // helaian data ikut tahun: 'Hantaran 2026', 'Hantaran 2027', ...
 const SHEET_LOG = 'Log';
 const SHEET_SET = 'Tetapan';
+const HQ = 'Ibu Pejabat JTM';      // Ibu Pejabat: setiap hantaran disimpan sebagai rekod baharu (tidak menggantikan)
 const SHEET_PB = 'Penambahbaikan';   // helaian Perkara 6 ikut tahun: 'Penambahbaikan 2026', ...
 const PB_PERKARA = ['Aduan Pelanggan', 'Maklum balas Pelanggan', 'Objektif Kualiti', 'Petunjuk Prestasi Utama (KPI)',
   'Prestasi proses dan keakuran produk dan perkhidmatan', 'Audit dalaman', 'Prestasi pembekal',
@@ -83,7 +84,7 @@ function doPost(e) {
     const sh = dataSheet(tahun, true);
     const last = sh.getLastRow();
     const keys = last > 1 ? sh.getRange(2, 2, last - 1, 2).getValues() : [];
-    let idx = keys.findIndex(r => String(r[0]) === kampus && Number(r[1]) === tahun);
+    let idx = kampus === HQ ? -1 : keys.findIndex(r => String(r[0]) === kampus && Number(r[1]) === tahun);
     const now = Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm');
     const updated = idx >= 0;
     let ref, count = 1, rowNo;
@@ -103,7 +104,7 @@ function doPost(e) {
     sh.getRange(rowNo, 10, 1, SUMMARY.length - 1).setNumberFormat('0.0').setValues([SUMMARY.slice(0, -1).map(c => s[c[0]] === '' || s[c[0]] === undefined ? '' : Number(s[c[0]]))]);
 
     SpreadsheetApp.getActive().getSheetByName(SHEET_LOG).appendRow([now, ref, kampus, tahun, safe(d['asas.penyedia']), safe(d['asas.emel'])]);
-    try { pbTulis(tahun, kampus, pbBaris(ref, kampus, tahun, d, now)); } catch (err) { }
+    try { pbTulis(tahun, ref, pbBaris(ref, kampus, tahun, d, now)); } catch (err) { }
 
     if (NOTIFY_EMAIL) {
       try { MailApp.sendEmail(NOTIFY_EMAIL, 'Laporan KSP ' + tahun + ' — ' + kampus, kampus + (updated ? ' mengemas kini' : ' menghantar') + ' laporan KSP.\nNo. rujukan: ' + ref + '\nPenyedia: ' + d['asas.penyedia'] + ' (' + d['asas.emel'] + ')\nMasa: ' + now); } catch (err) { }
@@ -143,11 +144,12 @@ function padam(body) {
   const last = sh.getLastRow();
   if (last < 2) return out({ ok: false, error: 'Tiada data' });
   const keys = sh.getRange(2, 1, last - 1, 3).getDisplayValues();
-  const idx = keys.findIndex(r => r[1] === kampus && Number(r[2]) === tahun);
+  const idx = body.ref ? keys.findIndex(r => r[0] === String(body.ref) && r[1] === kampus)
+                       : keys.findIndex(r => r[1] === kampus && Number(r[2]) === tahun);
   if (idx < 0) return out({ ok: false, error: 'Hantaran tidak dijumpai' });
   const ref = keys[idx][0];
   sh.deleteRow(idx + 2);
-  try { pbTulis(tahun, kampus, []); } catch (err) { }
+  try { pbTulis(tahun, ref, []); } catch (err) { }
   const now = Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm');
   ss.getSheetByName(SHEET_LOG).appendRow([now, ref, kampus, tahun, 'DIPADAM oleh urus setia', safe(body.oleh || '')]);
   return out({ ok: true, ref: ref, time: now });
@@ -221,13 +223,13 @@ function pbSheet(tahun) {
   return sh;
 }
 
-// Ganti semua baris Perkara 6 bagi satu kampus (hantaran baharu, kemas kini atau padam)
-function pbTulis(tahun, kampus, rows) {
+// Ganti semua baris Perkara 6 bagi satu No Rujukan (hantaran baharu, kemas kini atau padam)
+function pbTulis(tahun, ref, rows) {
   const sh = pbSheet(tahun);
   const last = sh.getLastRow();
   if (last > 1) {
-    const k = sh.getRange(2, 2, last - 1, 1).getDisplayValues();
-    for (let i = k.length - 1; i >= 0; i--) if (k[i][0] === kampus) sh.deleteRow(i + 2);
+    const k = sh.getRange(2, 1, last - 1, 1).getDisplayValues();
+    for (let i = k.length - 1; i >= 0; i--) if (k[i][0] === ref) sh.deleteRow(i + 2);
   }
   if (rows.length) {
     const start = sh.getLastRow() + 1;
