@@ -152,7 +152,7 @@ output.calc { display: inline-block; min-width: 70px; padding: 7px 9px; backgrou
 .report { max-width: 1100px; margin: auto; padding: 16px 20px 40px; }
 .report-bar { display: flex; justify-content: space-between; margin-bottom: 12px; }
 .report-body { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 26px; }
-.rep-head { text-align: center; margin-bottom: 10px; } .rep-head h1 { font-size: 18px; color: var(--navy); margin: 0 0 4px; }
+.rep-head { text-align: center; margin-bottom: 10px; } .rep-logo { display: block; height: 72px; width: auto; margin: 0 auto 10px; } .rep-head h1 { font-size: 18px; color: var(--navy); margin: 0 0 4px; }
 .report .sec { border: 0; padding: 0; }
 .val { display: inline-block; padding: 2px 0; } .val-long { white-space: pre-wrap; }
 

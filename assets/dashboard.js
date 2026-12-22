@@ -5,7 +5,7 @@
   const COL = { s1: "#257de0", s2: "#f47230", grey: "#c9d2dd", ink: "#191919", ink2: "#666666", grid: "#e6eaf0",
     good: "#0aac23", warn: "#fbb315", crit: "#dc3c3d", none: "#b8c0cc" };
   const short = k => k.replace("ADTEC JTM Kampus ", "").replace(/ \(.*\)$/, "");
-  let rows = [], demo = false, charts = {}, zoneFilter = "";
+  let rows = [], allRows = [], demo = false, charts = {}, zoneFilter = "";
   let tahun = KSP.TAHUN;
 
   // senarai tahun: dari 2026 hingga tahun semasa / tahun dalam config
@@ -26,7 +26,7 @@
   const saved = sessionStorage.getItem("ksp-key");
   if (saved && connected) load(saved);
   $("loginForm").onsubmit = e => { e.preventDefault(); load($("key").value.trim()); };
-  $("btnDemo").onclick = () => { demo = true; rows = sample(); show(); };
+  $("btnDemo").onclick = () => { demo = true; allRows = sample(); show(); };
   $("btnLogout").onclick = () => { sessionStorage.removeItem("ksp-key"); location.reload(); };
   $("btnReload").onclick = () => demo ? show() : load(sessionStorage.getItem("ksp-key"));
 
@@ -37,7 +37,7 @@
       .then(r => r.json()).then(res => {
         if (!res.ok) throw new Error(res.error || "Ralat");
         sessionStorage.setItem("ksp-key", key);
-        rows = res.rows || []; demo = false; $("loginErr").textContent = ""; show();
+        allRows = res.rows || []; demo = false; $("loginErr").textContent = ""; show();
       }).catch(err => { sessionStorage.removeItem("ksp-key"); $("loginErr").textContent = err.message === "Kunci tidak sah" ? "Kunci Admin tidak sah." : "Gagal memuatkan: " + err.message; });
   }
 
@@ -67,7 +67,9 @@
   function show() {
     $("login").hidden = true; $("app").hidden = false; $("demoBanner").hidden = !demo;
     $("lastLoad").textContent = "Dikemas kini " + new Date().toLocaleString("ms-MY", { dateStyle: "short", timeStyle: "short" });
-    rows.forEach(r => { r.comp = KSP.computeAll(r.data); });
+    allRows.forEach(r => { r.comp = KSP.computeAll(r.data); });
+    // statistik guna hantaran terkini setiap kampus; Ibu Pejabat boleh ada beberapa hantaran (semua dikekalkan)
+    const m = {}; allRows.forEach(r => { m[r.kampus] = r; }); rows = Object.values(m);
     hero(); tiles(); kpiChart(); zoneChart(); aduanChart(); rumusanChart(); auditChart(); leader(); heat(); pbChart(); pbTable();
   }
 
@@ -213,9 +215,13 @@
     list.forEach(x => {
       const zt = `<div class="zone-tag">${R.esc(x.zone)}</div>`;
       if (!x.row) { h += `<tr class="pending"><th class="rowh">${R.esc(x.kampus)}${zt}</th><td><span class="tag">Belum hantar</span></td>${inds.map(() => "<td></td>").join("")}<td></td></tr>`; return; }
-      h += `<tr><th class="rowh">${R.esc(x.kampus)}${zt}</th><td><span class="tag ok">Dihantar</span><div class="small muted">${R.esc(x.row.time || "")}</div></td>` +
-        inds.map(i => { const v = ach(i, x.row), c = R.statusClass(v, i.target); return `<td class="hc ${c}" title="${R.esc(i.label)}: ${stLabel(c)}">${v === null ? "–" : `<span class="ic">${stIcon(c)}</span>${v.toFixed(1)}%`}</td>`; }).join("") +
-        `<td><button class="btn tiny" data-view="${R.esc(x.kampus)}">Lihat laporan</button><button class="btn tiny del" data-del="${R.esc(x.kampus)}" title="Padam hantaran ini">🗑 Padam</button></td></tr>`;
+      const subs = allRows.filter(r => r.kampus === x.kampus).reverse();   // terkini dahulu
+      subs.forEach((row, k) => {
+        const lbl = subs.length > 1 ? `<div class="small muted">${R.esc(row.ref || "")}${row.penyedia ? " · " + R.esc(row.penyedia) : ""}${k === 0 ? " · terkini" : ""}</div>` : "";
+        h += `<tr${k > 0 ? ' class="older"' : ""}><th class="rowh">${R.esc(x.kampus)}${lbl}${zt}</th><td><span class="tag ok">Dihantar</span><div class="small muted">${R.esc(row.time || "")}</div></td>` +
+          inds.map(i => { const v = ach(i, row), c = R.statusClass(v, i.target); return `<td class="hc ${c}" title="${R.esc(i.label)}: ${stLabel(c)}">${v === null ? "–" : `<span class="ic">${stIcon(c)}</span>${v.toFixed(1)}%`}</td>`; }).join("") +
+          `<td><button class="btn tiny" data-view="${R.esc(row.ref)}">Lihat laporan</button><button class="btn tiny del" data-del="${R.esc(row.ref)}" title="Padam hantaran ini">🗑 Padam</button></td></tr>`;
+      });
     });
     if (rows.length) h += `<tr class="total"><th class="rowh">Purata semua kampus</th><td></td>` + inds.map(i => { const a = avgOf(i), c = R.statusClass(a, i.target); return `<td class="hc ${c}">${a === null ? "–" : a.toFixed(1) + "%"}</td>`; }).join("") + `<td></td></tr>`;
     $("heat").innerHTML = h + "</tbody>";
@@ -225,11 +231,11 @@
   /* ---------- laporan penuh ---------- */
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-view]"); if (!b) return;
-    const r = rows.find(x => x.kampus === b.dataset.view); if (!r) return;
+    const r = allRows.find(x => x.ref === b.dataset.view); if (!r) return;
     const base = window.KSP; window.KSP = base.forYear(tahun);   // label ikut tahun laporan yang dipilih
     try {
     $("reportBody").innerHTML =
-      `<div class="rep-head"><h1>LAPORAN KAJIAN SEMULA PENGURUSAN (KSP) TAHUN ${tahun}</h1><div class="small muted">Menilai data tahun ${tahun - 1}</div><div>NAMA KAMPUS: <b>${R.esc(r.kampus)}</b></div>
+      `<div class="rep-head"><img src="../assets/logo-jtm.png" alt="Jabatan Tenaga Manusia" class="rep-logo"><h1>LAPORAN KAJIAN SEMULA PENGURUSAN (KSP) TAHUN ${tahun}</h1><div class="small muted">Menilai data tahun ${tahun - 1}</div><div>NAMA KAMPUS: <b>${R.esc(r.kampus)}</b></div>
        <div class="small muted">No. rujukan ${R.esc(r.ref || "")} · Dihantar ${R.esc(r.time || "")}</div></div>` +
       KSP.SECTIONS.map(s => R.section(s, r.data, "view")).join("");
     R.refreshCalcs($("reportBody"), r.data);
@@ -252,7 +258,7 @@
   }
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-del]"); if (!b) return;
-    const r = rows.find(x => x.kampus === b.dataset.del); if (!r) return;
+    const r = allRows.find(x => x.ref === b.dataset.del); if (!r) return;
     if (demo) return modal("Mod contoh", "<p>Padam tidak tersedia dalam paparan contoh.</p>");
     modal("Padam hantaran?", `<p>Hantaran <b>${R.esc(r.kampus)}</b> bagi tahun ${tahun} (No. rujukan ${R.esc(r.ref)}) akan dipadam daripada Google Sheet.</p>
       <p class="small muted">Kampus boleh menghantar semula melalui borang selepas ini. Tindakan ini direkodkan dalam helaian Log.</p>`,
@@ -260,7 +266,7 @@
   });
   function doDelete(r) {
     fetch(C.APPS_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "delete", key: sessionStorage.getItem("ksp-key"), kampus: r.kampus, tahun }) })
+      body: JSON.stringify({ action: "delete", key: sessionStorage.getItem("ksp-key"), kampus: r.kampus, ref: r.ref, tahun }) })
       .then(x => x.json()).then(res => {
         if (!res.ok) throw new Error(res.error || "Ralat");
         modal("Dipadam ✓", `<p>Hantaran ${R.esc(r.kampus)} (${R.esc(res.ref)}) telah dipadam.</p>`);
@@ -273,11 +279,14 @@
   $("btnCsv").onclick = () => {
     const inds = KSP.indicators();
     const lines = [["Kampus", "Wilayah", "Status", "No Rujukan", "Tarikh Hantar", "Penyedia", "Emel", ...inds.map(i => i.label + " (%)"), "Rumusan SPK"]];
-    byCampus().forEach(x => { const r = x.row;
-      lines.push(r ? [x.kampus, x.zone, "Dihantar", r.ref, r.time, r.penyedia, r.emel, ...inds.map(i => { const v = ach(i, r); return v === null ? "" : v.toFixed(1); }), r.data.rumusan || ""] : [x.kampus, x.zone, "Belum hantar"]); });
+    byCampus().forEach(x => {
+      const subs = allRows.filter(r => r.kampus === x.kampus).reverse();
+      if (!subs.length) return lines.push([x.kampus, x.zone, "Belum hantar"]);
+      subs.forEach((r, k) => lines.push([x.kampus, x.zone, k === 0 ? "Dihantar" : "Hantaran lama", r.ref, r.time, r.penyedia, r.emel, ...inds.map(i => { const v = ach(i, r); return v === null ? "" : v.toFixed(1); }), r.data.rumusan || ""]));
+    });
     download(`Ringkasan_KSP_${tahun}.csv`, "﻿" + lines.map(l => l.map(c => `"${String(c === undefined ? "" : c).replace(/"/g, '""')}"`).join(",")).join("\r\n"), "text/csv");
   };
-  $("btnJson").onclick = () => download(`Data_KSP_${tahun}.json`, JSON.stringify(rows.map(({ comp, ...r }) => r), null, 1), "application/json");
+  $("btnJson").onclick = () => download(`Data_KSP_${tahun}.json`, JSON.stringify(allRows.map(({ comp, ...r }) => r), null, 1), "application/json");
 
   /* ---------- Perkara 6: Peluang Penambahbaikan ---------- */
   const PB_KOSONG = /^\s*(tiada|-+|–|—|nil|n\/?a|tidak berkaitan|tb|none)?\s*\.?\s*$/i;
@@ -285,10 +294,10 @@
   $("pbPerkara").innerHTML += pbRows().map((p, i) => `<option value="${i}">${R.esc(p)}</option>`).join("");
   function pbList() {
     const out = [];
-    rows.forEach(r => pbRows().forEach((p, i) => {
+    allRows.forEach(r => pbRows().forEach((p, i) => {
       const isu = String(r.data[`peluang.${i}.isu`] || "").trim(), cad = String(r.data[`peluang.${i}.cadangan`] || "").trim();
       if (PB_KOSONG.test(isu) && PB_KOSONG.test(cad)) return;
-      out.push({ kampus: r.kampus, zone: zoneOf(r.kampus), i, perkara: p, isu: PB_KOSONG.test(isu) ? "" : isu, cadangan: PB_KOSONG.test(cad) ? "" : cad });
+      out.push({ kampus: r.kampus, ref: r.ref, multi: allRows.filter(z => z.kampus === r.kampus).length > 1, zone: zoneOf(r.kampus), i, perkara: p, isu: PB_KOSONG.test(isu) ? "" : isu, cadangan: PB_KOSONG.test(cad) ? "" : cad });
     }));
     return out.sort((a, b) => a.i - b.i || a.kampus.localeCompare(b.kampus));
   }
@@ -311,13 +320,13 @@
     const L = pbList().filter(x => (pv === "" || String(x.i) === pv) && (!q || `${x.kampus} ${x.isu} ${x.cadangan}`.toLowerCase().includes(q)));
     $("pbCount").textContent = `· ${L.length} maklum balas daripada ${new Set(L.map(x => x.kampus)).size} kampus`;
     $("pbTbl").innerHTML = `<thead><tr><th>Bil</th><th>Perkara</th><th>Kampus</th><th>Isu</th><th>Cadangan Penambahbaikan</th></tr></thead><tbody>` +
-      (L.length ? L.map((x, k) => `<tr><td>${k + 1}</td><td><span class="pk">${R.esc(x.perkara)}</span></td><td class="k">${R.esc(short(x.kampus))}<div class="zone-tag">${R.esc(x.zone)}</div></td><td class="txt">${R.esc(x.isu) || '<span class="muted">–</span>'}</td><td class="txt">${R.esc(x.cadangan) || '<span class="muted">–</span>'}</td></tr>`).join("")
+      (L.length ? L.map((x, k) => `<tr><td>${k + 1}</td><td><span class="pk">${R.esc(x.perkara)}</span></td><td class="k">${R.esc(short(x.kampus))}${x.multi ? `<div class="small muted">${R.esc(x.ref)}</div>` : ""}<div class="zone-tag">${R.esc(x.zone)}</div></td><td class="txt">${R.esc(x.isu) || '<span class="muted">–</span>'}</td><td class="txt">${R.esc(x.cadangan) || '<span class="muted">–</span>'}</td></tr>`).join("")
         : `<tr><td colspan="5" class="muted">Tiada maklum balas Perkara 6 bagi pilihan ini.</td></tr>`) + "</tbody>";
   }
   $("pbQ").addEventListener("input", pbTable);
   $("pbPerkara").addEventListener("input", () => { pbChart(); pbTable(); });
   $("btnPbCsv").onclick = () => {
-    const lines = [["Bil", "Perkara", "Kampus", "Wilayah", "Isu", "Cadangan Penambahbaikan"]].concat(pbList().map((x, k) => [k + 1, x.perkara, x.kampus, x.zone, x.isu, x.cadangan]));
+    const lines = [["Bil", "Perkara", "Kampus", "No Rujukan", "Wilayah", "Isu", "Cadangan Penambahbaikan"]].concat(pbList().map((x, k) => [k + 1, x.perkara, x.kampus, x.ref, x.zone, x.isu, x.cadangan]));
     download(`Penambahbaikan_KSP_${tahun}.csv`, "\ufeff" + lines.map(l => l.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n"), "text/csv");
   };
 
