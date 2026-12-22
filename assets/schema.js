@@ -239,7 +239,7 @@
           extras: [TA("kesimpulan", "Kesimpulan kajian")]
         },
         {
-          type: "ratio", id: "k2", direct: true, label: "Kajian SKPG", target: 100, pic: "CESS", total: true,
+          type: "ratio", id: "k2", direct: true, label: "Kajian SKPG", target: 100, pic: "BPP/CESS", total: true,
           title: "2. Kajian Pengesanan Graduan (SKPG-TVET)",
           parts: [
             { k: "s1", label: `Sesi 1/${D1}`, x: "Jumlah graduan", y: "Bil. graduan menjawab" },
