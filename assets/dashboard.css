@@ -83,3 +83,5 @@
 .tbl.pb .pk { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #eaf2fc; color: #12305a; white-space: nowrap; }
 .tbl.pb thead th { position: sticky; top: 0; background: #f4f6f9; z-index: 1; }
 @media print { .pb-wrap { max-height: none; overflow: visible; } }
+
+.heat tr.older th.rowh, .heat tr.older td { opacity: .72; }

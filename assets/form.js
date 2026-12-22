@@ -176,7 +176,7 @@
         : "<p>Terdapat nilai yang tidak sah (contoh: peratus melebihi 100 atau e-mel tidak betul).</p>");
     }
     if (!connected) return modal("Mod demo", "<p>URL Web App belum ditetapkan dalam <code>assets/config.js</code>. Data tidak dihantar.</p>");
-    modal("Hantar laporan?", `<p>Anda akan menghantar Laporan KSP ${year} (data tahun ${year - 1}) bagi <b>${R.esc(d["asas.kampus"])}</b>.</p><p class="small muted">Jika kampus ini sudah menghantar, hantaran baharu akan menggantikan yang lama.</p>`,
+    modal("Hantar laporan?", `<p>Anda akan menghantar Laporan KSP ${year} (data tahun ${year - 1}) bagi <b>${R.esc(d["asas.kampus"])}</b>.</p><p class="small muted">${d["asas.kampus"] === "Ibu Pejabat JTM" ? "Hantaran Ibu Pejabat disimpan sebagai laporan berasingan. Laporan yang dihantar sebelum ini tidak dipadam." : "Jika kampus ini sudah menghantar, hantaran baharu akan menggantikan yang lama."}</p>`,
       [{ label: "Batal" }, { label: "Hantar", primary: true, fn: () => send(d) }]);
   });
 
