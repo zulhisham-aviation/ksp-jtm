@@ -171,3 +171,10 @@ output.calc { display: inline-block; min-width: 70px; padding: 7px 9px; backgrou
   .tbl-wrap { overflow: visible; } .wide .tbl { min-width: 0; font-size: 9px; }
   output.calc { background: none; padding: 0; }
 }
+
+/* Kumpulan Bahagian A / B */
+#nav li.nav-grp { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--navy2); padding: 12px 10px 4px; border-top: 1px solid #e3e8ef; margin-top: 6px; }
+.grp-banner { background: var(--navy); color: #fff; font-weight: 700; font-size: 16px; padding: 12px 18px; border-radius: 10px; margin: 22px 0 12px; letter-spacing: .01em; }
+.sec.notitle > .block:first-child { margin-top: 0; }
+@media (max-width: 900px) { #nav li.nav-grp { width: 100%; border-top: 0; padding: 8px 4px 2px; margin: 0; } }
+@media print { .grp-banner { background: none; color: #12305a; border-bottom: 2px solid #12305a; border-radius: 0; padding: 6px 0; } }

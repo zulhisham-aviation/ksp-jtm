@@ -36,7 +36,7 @@
 
   function render(data) {
     secWrap.innerHTML = KSP.SECTIONS.map(s => R.section(s, data, "edit")).join("");
-    document.getElementById("nav").innerHTML = KSP.SECTIONS.map(s =>
+    document.getElementById("nav").innerHTML = KSP.SECTIONS.map(s => (s.group ? `<li class="nav-grp">${R.esc(s.group)}${s.group === "Bahagian A" ? " · Perkara 1–2" : " · Perkara 3–7"}</li>` : "") +
       `<li><a href="#sec-${s.id}" data-sec="${s.id}"><span>${R.esc(s.short)}</span><i data-prog="${s.id}"></i></a></li>`).join("");
     update();
   }

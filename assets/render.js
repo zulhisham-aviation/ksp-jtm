@@ -101,7 +101,9 @@
   }
 
   function section(s, data, mode) {
-    return `<section class="sec" id="sec-${s.id}"><h2>${esc(s.title)}${s.pic ? ` <span class="pic">PIC: ${esc(s.pic)}</span>` : ""}</h2>${s.blocks.map(b => block(b, data, mode)).join("")}</section>`;
+    const grp = s.groupTitle ? `<div class="grp-banner">${esc(s.groupTitle)}</div>` : "";
+    const h2 = s.title ? `<h2>${esc(s.title)}${s.pic ? ` <span class="pic">PIC: ${esc(s.pic)}</span>` : ""}</h2>` : "";
+    return grp + `<section class="sec${s.title ? "" : " notitle"}" id="sec-${s.id}">${h2}${s.blocks.map(b => block(b, data, mode)).join("")}</section>`;
   }
 
   function refreshCalcs(root, data) {

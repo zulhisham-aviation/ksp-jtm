@@ -62,13 +62,19 @@
       ]
     },
     {
-      id: "a", title: "Bahagian A — Perkara Berbangkit & Isu", short: "Bahagian A",
+      id: "a1s", title: "", short: "1. Tindakan KSP lepas",
+      group: "Bahagian A", groupTitle: "Bahagian A — Perkara Berbangkit & Isu (Perkara 1 – 2)",
       blocks: [
         {
           type: "fields", id: "a1", title: "1. Status tindakan daripada KSP sebelumnya (Klausa 9.3.2a)",
           note: "Perkara berbangkit. Sekiranya Mesyuarat KSP pertama kali – nyatakan 'Tiada perkara berbangkit'.",
           fields: [TA("status", "Status tindakan", { rows: 5 })]
-        },
+        }
+      ]
+    },
+    {
+      id: "a2s", title: "", short: "2. Isu luaran & dalaman",
+      blocks: [
         {
           type: "fields", id: "a2", title: "2. Perubahan dan isu luaran & dalaman yang relevan terhadap SPK termasuk hala tuju Pelan Strategik (Klausa 9.3.2b)",
           note: "Rujuk Buku Pelan Strategik JTM 2021 – 2026. Nyatakan isu tambahan khusus kampus jika ada.",
@@ -78,6 +84,7 @@
     },
     {
       id: "b31", title: "3.1 Kepuasan & Maklum Balas Pelanggan", short: "3.1 Pelanggan",
+      group: "Bahagian B", groupTitle: "Bahagian B — Perkara 3 hingga 7",
       blocks: [
         {
           type: "grid", id: "aduan_ringkas", title: `3.1.1 (i) Ringkasan aduan ${D} mengikut kategori & tempoh selesai`,
