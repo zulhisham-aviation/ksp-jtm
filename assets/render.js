@@ -60,7 +60,7 @@
       h += `<div class="fields">` + b.fields.map(f => {
         const path = `${b.id}.${f.id}`;
         const wide = f.kind === "textarea" ? "span2" : "";
-        return `<label class="fld ${wide}"><span>${esc(f.label)}${f.required ? ' <b class="req">*</b>' : ""}${f.unit && f.kind !== "calc" ? ` (${f.unit})` : ""}</span>${input(path, f, data, mode)}</label>`;
+        return `<label class="fld ${wide}"${f.hideEmpty ? ` data-hideempty="${path}"` : ""}><span>${esc(f.label)}${f.required ? ' <b class="req">*</b>' : ""}${f.unit && f.kind !== "calc" ? ` (${f.unit})` : ""}</span>${input(path, f, data, mode)}</label>`;
       }).join("") + `</div>`;
     } else if (b.type === "ratio") {
       const multi = b.parts.length > 1 || b.parts[0].label;
@@ -112,6 +112,7 @@
       const v = comp[o.dataset.calc];
       o.textContent = fmt(v === undefined ? null : v, o.dataset.unit);
     });
+    root.querySelectorAll("[data-hideempty]").forEach(l => { const v = comp[l.dataset.hideempty]; l.hidden = v === null || v === undefined; });
     root.querySelectorAll("[data-ach]").forEach(c => {
       const b = KSP.getBlock(c.dataset.ach);
       const v = KSP.achievement(b, data, comp);

@@ -186,17 +186,8 @@
           ],
           extras: [TA("tindakan", "Program yang tidak capai 92% & tindakan yang diambil")]
         },
-        Y <= 2026 ? {
-          // KSP 2026 (data 2025): format asal, dikekalkan untuk laporan lama
-          type: "ratio", id: "kpi2", target: 93, pic: "BPL/BPPL", total: true, kpi: true, label: "Enrolmen",
-          title: "2. Enrolmen pelajar mencapai 93% berbanding kapasiti latihan",
-          parts: [
-            { k: "s1", label: `Sesi 1/${D}`, x: "Kapasiti Latihan (X1)", y: "Enrolmen Pelajar (Y1)" },
-            { k: "s2", label: `Sesi 2/${D}`, x: "Kapasiti Latihan (X2)", y: "Enrolmen Pelajar (Y2)" }
-          ],
-          extras: [TINDAKAN]
-        } : {
-          // KSP 2027 dan seterusnya: Pencapaian Tahunan = Enrolmen Sesi 1 + Intake Sesi 2
+        {
+          // Pencapaian Tahunan = Enrolmen Sesi 1 + Intake Sesi 2 (semua tahun; data format lama masih dikira)
           type: "fields", id: "kpi2", target: 93, pic: "BPL/BPPL", kpi: true, label: "Enrolmen", main: "pct",
           title: "2. Enrolmen pelajar mencapai 93% berbanding kapasiti latihan",
           note: `Pencapaian Tahunan = Enrolmen Sesi 1/${D} + Intake Sesi 2/${D}. % Pencapaian Enrolmen Tahunan = (Pencapaian Tahunan ÷ Kapasiti Latihan) × 100%.`,
@@ -211,6 +202,11 @@
                 // hantaran yang diisi dengan format lama (Sesi 1 & 2: X, Y) sebelum 24/12/2026
                 ? (g("s1_x") !== null || g("s2_x") !== null ? pct((g("s1_y") || 0) + (g("s2_y") || 0), (g("s1_x") || 0) + (g("s2_x") || 0)) : null)
                 : pct((g("enrol1") || 0) + (g("intake2") || 0), g("kapasiti")) },
+            // Dipaparkan hanya bagi laporan yang diisi dengan format lama (Sesi 1 & Sesi 2: X dan Y)
+            { id: "lama_x", label: "Kapasiti Latihan Sesi 1 + Sesi 2 (format lama)", kind: "calc", hideEmpty: true,
+              calc: g => (g("s1_x") === null && g("s2_x") === null) ? null : (g("s1_x") || 0) + (g("s2_x") || 0) },
+            { id: "lama_y", label: "Enrolmen Pelajar Sesi 1 + Sesi 2 (format lama)", kind: "calc", hideEmpty: true,
+              calc: g => (g("s1_y") === null && g("s2_y") === null) ? null : (g("s1_y") || 0) + (g("s2_y") || 0) },
             TINDAKAN
           ]
         },
