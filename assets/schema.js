@@ -275,7 +275,7 @@
           fields: [N("pct", "Peratus pelajar dinilai Cemerlang, Baik & Memuaskan oleh majikan", { unit: "%", max: 100 }), TA("kesimpulan", "Kesimpulan kajian")]
         },
         {
-          type: "fields", id: "k4", label: "Kajian IKON", target: 100, main: "pct", pic: "Pengarah ADTEC JTM",
+          type: "fields", id: "k4", label: "Kajian IKON", target: 100, main: "pct", pic: "BPP/Pengarah ADTEC JTM",
           title: "4. Kajian Indikasi Kompetensi Online (IKON)",
           note: "Pencapaian = (Bil. pengajar dicerap / 20 orang) × 100%",
           fields: [N("dicerap", "Bil. pengajar dicerap"),
