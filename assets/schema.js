@@ -270,7 +270,7 @@
           extras: [TA("kesimpulan", "Kesimpulan kajian")]
         },
         {
-          type: "fields", id: "k3", label: "Kajian KeLI", target: 100, main: "pct", pic: "CESS",
+          type: "fields", id: "k3", label: "Kajian KeLI", target: 100, main: "pct", pic: "UJI/CESS",
           title: "3. Kajian e-Latihan Industri (KeLI)",
           fields: [N("pct", "Peratus pelajar dinilai Cemerlang, Baik & Memuaskan oleh majikan", { unit: "%", max: 100 }), TA("kesimpulan", "Kesimpulan kajian")]
         },
