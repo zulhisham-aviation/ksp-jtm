@@ -207,7 +207,10 @@
             { id: "tahunan", label: `Pencapaian Tahunan (Enrolmen Sesi 1 + Intake Sesi 2)`, kind: "calc",
               calc: g => (g("enrol1") === null && g("intake2") === null) ? null : (g("enrol1") || 0) + (g("intake2") || 0) },
             { id: "pct", label: "% Pencapaian Enrolmen Tahunan", kind: "calc", unit: "%",
-              calc: g => (g("enrol1") === null && g("intake2") === null) ? null : pct((g("enrol1") || 0) + (g("intake2") || 0), g("kapasiti")) },
+              calc: g => (g("enrol1") === null && g("intake2") === null)
+                // hantaran yang diisi dengan format lama (Sesi 1 & 2: X, Y) sebelum 24/12/2026
+                ? (g("s1_x") !== null || g("s2_x") !== null ? pct((g("s1_y") || 0) + (g("s2_y") || 0), (g("s1_x") || 0) + (g("s2_x") || 0)) : null)
+                : pct((g("enrol1") || 0) + (g("intake2") || 0), g("kapasiti")) },
             TINDAKAN
           ]
         },
