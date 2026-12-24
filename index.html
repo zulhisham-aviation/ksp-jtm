@@ -3,66 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Borang Laporan KSP — JTM</title>
-  <link rel="stylesheet" href="../assets/style.css?v=57">
+  <title>Laporan KSP — JTM</title>
+  <link rel="stylesheet" href="assets/style.css?v=11">
+  <style>
+    .land { max-width: 760px; margin: 60px auto; padding: 0 20px; text-align: center; }
+    .land h2 { color: var(--navy); margin: 0 0 6px; font-size: 24px; }
+    .land p { color: var(--muted); margin: 0 0 28px; }
+    .cards2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .lc { display: block; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 26px 20px; text-decoration: none; color: var(--ink); box-shadow: 0 2px 8px #12305a12; transition: transform .15s, box-shadow .15s; }
+    .lc:hover { transform: translateY(-3px); box-shadow: 0 8px 20px #12305a26; }
+    .lc .ic { font-size: 38px; } .lc b { display: block; font-size: 18px; margin: 8px 0 4px; color: var(--navy); } .lc span { font-size: 14px; color: var(--muted); }
+    @media (max-width: 600px) { .cards2 { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
-  <header class="top">
-    <div class="top-in">
-      <div class="logos"><img src="../assets/logo-kesuma.png" alt="Kementerian Sumber Manusia" onerror="this.remove()"><img src="../assets/logo-jtm.png" alt="Jabatan Tenaga Manusia" onerror="this.remove()"></div>
-      <div class="top-title">
-        <div class="eyebrow">Jabatan Tenaga Manusia · Sistem Pengurusan Kualiti</div>
-        <h1>Laporan Kajian Semula Pengurusan (KSP)</h1>
-      </div>
-      <nav class="top-links"><a href="../borang/" class="on">Borang</a><a href="../dashboard/">Dashboard</a></nav>
+  <header class="top"><div class="top-in"><div class="logos"><img src="assets/logo-kesuma.png" alt="Kementerian Sumber Manusia" onerror="this.remove()"><img src="assets/logo-jtm.png" alt="Jabatan Tenaga Manusia" onerror="this.remove()"></div><div class="top-title">
+    <div class="eyebrow">Jabatan Tenaga Manusia · Sistem Pengurusan Kualiti ISO 9001:2015</div>
+    <h1>Laporan Kajian Semula Pengurusan (KSP)</h1></div></div></header>
+  <main class="land">
+    <h2>Sistem Laporan KSP JTM</h2>
+    <p>Sila pilih:</p>
+    <div class="cards2">
+      <a class="lc" href="borang/"><div class="ic">📝</div><b>Borang Laporan KSP</b><span>Untuk Ibu Pejabat & kampus mengisi dan menghantar laporan</span></a>
+      <a class="lc" href="dashboard/"><div class="ic">📊</div><b>Dashboard</b><span>Untuk urus setia — perlukan Kunci Admin</span></a>
     </div>
-  </header>
-
-  <div id="demo" class="banner warn" hidden>
-    Mod demo: borang belum disambung ke Google Sheet. Tampal URL Web App dalam <code>assets/config.js</code>.
-  </div>
-
-  <main class="layout">
-    <aside class="side">
-      <div class="side-in">
-        <div class="side-title">Bahagian</div>
-        <ol id="nav"></ol>
-        <div class="side-actions">
-          <button type="button" class="btn ghost" id="btnDraft">Simpan draf</button>
-          <button type="button" class="btn ghost" id="btnExport">Muat turun salinan</button>
-          <label class="btn ghost file">Buka salinan<input type="file" id="fileImport" accept=".json" hidden></label>
-          <button type="button" class="btn ghost danger" id="btnClear">Kosongkan borang</button>
-        </div>
-        <div class="contact" id="contact"></div>
-      </div>
-    </aside>
-
-    <form id="form" class="content" novalidate>
-      <div class="intro">
-        <p class="data-year">📅 Laporan KSP <b id="yrK"></b> menilai <b>data tahun <span id="yrD"></span></b> (Januari – Disember).</p>
-        <p>Sila lengkapkan laporan KSP kampus anda. Draf disimpan secara automatik dalam pelayar ini — anda boleh tutup dan sambung semula kemudian.
-          Medan bertanda <b class="req">*</b> wajib diisi. Peratus dikira secara automatik.</p>
-        <p class="muted small">Jika kampus anda menghantar semula, hantaran terkini akan menggantikan hantaran sebelumnya bagi tahun yang sama. Bagi Ibu Pejabat JTM, setiap hantaran disimpan sebagai laporan berasingan.</p>
-      </div>
-      <div id="sections"></div>
-      <div class="submit-bar">
-        <span id="saveState" class="muted small"></span>
-        <button type="submit" class="btn primary" id="btnSubmit">Hantar Laporan</button>
-      </div>
-    </form>
   </main>
-
-  <div class="modal" id="modal" hidden>
-    <div class="modal-box">
-      <h3 id="mTitle"></h3>
-      <div id="mBody"></div>
-      <div class="modal-actions" id="mActions"></div>
-    </div>
-  </div>
-
-  <script src="../assets/config.js?v=57"></script>
-  <script src="../assets/schema.js?v=57"></script>
-  <script src="../assets/render.js?v=57"></script>
-  <script src="../assets/form.js?v=57"></script>
 </body>
 </html>
