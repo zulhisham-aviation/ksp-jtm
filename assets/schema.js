@@ -186,7 +186,8 @@
           ],
           extras: [TA("tindakan", "Program yang tidak capai 92% & tindakan yang diambil")]
         },
-        {
+        Y <= 2026 ? {
+          // KSP 2026 (data 2025): format asal, dikekalkan untuk laporan lama
           type: "ratio", id: "kpi2", target: 93, pic: "BPL/BPPL", total: true, kpi: true, label: "Enrolmen",
           title: "2. Enrolmen pelajar mencapai 93% berbanding kapasiti latihan",
           parts: [
@@ -194,6 +195,21 @@
             { k: "s2", label: `Sesi 2/${D}`, x: "Kapasiti Latihan (X2)", y: "Enrolmen Pelajar (Y2)" }
           ],
           extras: [TINDAKAN]
+        } : {
+          // KSP 2027 dan seterusnya: Pencapaian Tahunan = Enrolmen Sesi 1 + Intake Sesi 2
+          type: "fields", id: "kpi2", target: 93, pic: "BPL/BPPL", kpi: true, label: "Enrolmen", main: "pct",
+          title: "2. Enrolmen pelajar mencapai 93% berbanding kapasiti latihan",
+          note: `Pencapaian Tahunan = Enrolmen Sesi 1/${D} + Intake Sesi 2/${D}. % Pencapaian Enrolmen Tahunan = (Pencapaian Tahunan ÷ Kapasiti Latihan) × 100%.`,
+          fields: [
+            N("kapasiti", "Kapasiti Latihan"),
+            N("enrol1", `Enrolmen Sesi 1/${D}`),
+            N("intake2", `Intake Sesi 2/${D}`),
+            { id: "tahunan", label: `Pencapaian Tahunan (Enrolmen Sesi 1 + Intake Sesi 2)`, kind: "calc",
+              calc: g => (g("enrol1") === null && g("intake2") === null) ? null : (g("enrol1") || 0) + (g("intake2") || 0) },
+            { id: "pct", label: "% Pencapaian Enrolmen Tahunan", kind: "calc", unit: "%",
+              calc: g => (g("enrol1") === null && g("intake2") === null) ? null : pct((g("enrol1") || 0) + (g("intake2") || 0), g("kapasiti")) },
+            TINDAKAN
+          ]
         },
         {
           type: "ratio", id: "kpi3", target: 100, pic: "UJI/CESS", kpi: true, label: "Peserta KJP",

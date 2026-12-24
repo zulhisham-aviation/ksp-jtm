@@ -336,6 +336,7 @@
     const ri = (a, b) => Math.round(a + rnd() * (b - a));
     return (C.KAMPUS || []).filter(() => rnd() > .3).map((k, idx) => {
       const d = { "asas.kampus": k, "asas.tahun": KSP.TAHUN, "asas.penyedia": "Pegawai Contoh " + (idx + 1), "asas.emel": "contoh@jtm.gov.my" };
+      if (KSP.getBlock("kpi2").type === "fields") { const c = ri(1000, 1500); d["kpi2.kapasiti"] = c; d["kpi2.enrol1"] = Math.round(c * (.55 + rnd() * .2)); d["kpi2.intake2"] = Math.round(c * (.25 + rnd() * .2)); }
       [["kpi1", 300, .82], ["kpi2", 600, .82], ["kpi4", 250, .75], ["kpi5", 60, .5], ["k1", 500, .8], ["k2", 300, .7]].forEach(([id, base, lo]) => ["s1", "s2"].forEach(s => {
         const x = ri(base * .8, base * 1.2); d[`${id}.${s}_x`] = x; d[`${id}.${s}_y`] = Math.min(x, Math.round(x * (lo + rnd() * (1.02 - lo))));
       }));
