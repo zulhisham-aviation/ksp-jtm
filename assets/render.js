@@ -57,7 +57,7 @@
   function block(b, data, mode) {
     let h = `<div class="block" id="blk-${b.id}">` + head(b);
     if (b.type === "fields") {
-      h += `<div class="fields">` + b.fields.map(f => {
+      h += `<div class="fields${b.cls ? " " + b.cls : ""}">` + b.fields.map(f => {
         const path = `${b.id}.${f.id}`;
         const wide = f.kind === "textarea" ? "span2" : "";
         return `<label class="fld ${wide}"${f.hideEmpty ? ` data-hideempty="${path}"` : ""}><span>${esc(f.label)}${f.required ? ' <b class="req">*</b>' : ""}${f.unit && f.kind !== "calc" ? ` (${f.unit})` : ""}</span>${input(path, f, data, mode)}</label>`;

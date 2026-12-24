@@ -188,16 +188,16 @@
         },
         {
           // Pencapaian Tahunan = Enrolmen Sesi 1 + Intake Sesi 2 (semua tahun; data format lama masih dikira)
-          type: "fields", id: "kpi2", target: 93, pic: "BPL/BPPL", kpi: true, label: "Enrolmen", main: "pct",
+          type: "fields", id: "kpi2", cls: "kpi2-grid", target: 93, pic: "BPL/BPPL", kpi: true, label: "Enrolmen", main: "pct",
           title: "2. Enrolmen pelajar mencapai 93% berbanding kapasiti latihan",
-          note: `Pencapaian Tahunan = Enrolmen Sesi 1/${D} + Intake Sesi 2/${D}. % Pencapaian Enrolmen Tahunan = (Pencapaian Tahunan ÷ Kapasiti Latihan) × 100%.`,
+          note: `Nota:\nPencapaian Tahunan = Enrolmen Sesi 1 + Intake Sesi 2\n% Pencapaian Tahunan = (Pencapaian Tahunan ÷ Kapasiti Latihan) × 100%`,
           fields: [
             N("kapasiti", "Kapasiti Latihan"),
             N("enrol1", `Enrolmen Sesi 1/${D}`),
             N("intake2", `Intake Sesi 2/${D}`),
-            { id: "tahunan", label: `Pencapaian Tahunan (Enrolmen Sesi 1 + Intake Sesi 2)`, kind: "calc",
+            { id: "tahunan", label: "Pencapaian Tahunan", kind: "calc",
               calc: g => (g("enrol1") === null && g("intake2") === null) ? null : (g("enrol1") || 0) + (g("intake2") || 0) },
-            { id: "pct", label: "% Pencapaian Enrolmen Tahunan", kind: "calc", unit: "%",
+            { id: "pct", label: "% Pencapaian Tahunan", kind: "calc", unit: "%",
               calc: g => (g("enrol1") === null && g("intake2") === null)
                 // hantaran yang diisi dengan format lama (Sesi 1 & 2: X, Y) sebelum 24/12/2026
                 ? (g("s1_x") !== null || g("s2_x") !== null ? pct((g("s1_y") || 0) + (g("s2_y") || 0), (g("s1_x") || 0) + (g("s2_x") || 0)) : null)
