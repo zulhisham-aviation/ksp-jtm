@@ -130,10 +130,10 @@
   }
 
   /* ---------- butang sisi ---------- */
-  document.getElementById("btnDraft").onclick = () => { persist(collect()); modal("Draf disimpan", "<p>Draf disimpan dalam pelayar ini. Untuk sambung di komputer lain, gunakan <b>Muat turun salinan</b>.</p>"); };
-  document.getElementById("btnClear").onclick = () => modal("Kosongkan borang?", "<p>Semua isian dalam pelayar ini akan dipadam. Hantaran yang sudah dihantar tidak terjejas.</p>",
+  (document.getElementById("btnDraft") || {}).onclick = () => { persist(collect()); modal("Draf disimpan", "<p>Draf disimpan dalam pelayar ini. Untuk sambung di komputer lain, gunakan <b>Muat turun salinan</b>.</p>"); };
+  (document.getElementById("btnClear") || {}).onclick = () => modal("Kosongkan borang?", "<p>Semua isian dalam pelayar ini akan dipadam. Hantaran yang sudah dihantar tidak terjejas.</p>",
     [{ label: "Batal" }, { label: "Ya, kosongkan", primary: true, fn: () => { localStorage.removeItem(keyOf(year)); render({ "asas.tahun": String(year) }); } }]);
-  document.getElementById("btnExport").onclick = () => {
+  (document.getElementById("btnExport") || {}).onclick = () => {
     const d = collect();
     const blob = new Blob([JSON.stringify({ ksp: year, data: d }, null, 1)], { type: "application/json" });
     const a = document.createElement("a");
@@ -141,7 +141,7 @@
     a.download = `KSP_${year}_${(d["asas.kampus"] || "draf").replace(/[^\w]+/g, "_")}.json`;
     a.click();
   };
-  document.getElementById("fileImport").onchange = e => {
+  (document.getElementById("fileImport") || {}).onchange = e => {
     const f = e.target.files[0]; if (!f) return;
     f.text().then(t => {
       const j = JSON.parse(t);
