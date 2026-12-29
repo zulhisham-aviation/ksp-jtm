@@ -69,6 +69,8 @@ function doPost(e) {
     lock.waitLock(20000);
     const body = JSON.parse(e.postData.contents);
     if (body.action === 'delete') return padam(body);
+    if (body.action === 'draftLoad') return drafMuat(body);
+    if (body.action === 'draftSave') return drafSimpan(body);
     if (body.action !== 'submit') return out({ ok: false, error: 'Tindakan tidak sah' });
     const d = body.data || {};
     const kampus = String(d['asas.kampus'] || '').trim();
@@ -160,6 +162,11 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.action === 'ping') return out({ ok: true });
   if (p.action === 'years') return out({ ok: true, years: tahunAda() });
+  if (p.action === 'kod') {
+    const k = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
+    if (!k || p.key !== k) return out({ ok: false, error: 'Kunci tidak sah' });
+    return out({ ok: true, kod: senaraiKod() });
+  }
   if (p.action !== 'list') return out({ ok: false, error: 'Tindakan tidak sah' });
   const key = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
   if (!key || p.key !== key) return out({ ok: false, error: 'Kunci tidak sah' });
@@ -197,6 +204,111 @@ function dataSheet(tahun, create) {
   sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#12305a').setFontColor('#ffffff');
   sh.setFrozenRows(1); sh.setFrozenColumns(2);
   return sh;
+}
+
+
+/* ---------------- ID Kampus & draf dikongsi ----------------
+ * Setiap kampus ada satu ID unik (helaian 'ID Kampus'). Draf disimpan dalam helaian 'Draf'
+ * (satu baris bagi setiap kampus + tahun) supaya borang boleh disambung di komputer lain.
+ * Simpanan dihantar sebagai perubahan sahaja (set / clear) dan digabung dengan draf sedia ada,
+ * jadi isian pegawai lain pada medan berbeza tidak hilang.
+ */
+const SHEET_KOD = 'ID Kampus';
+const SHEET_DRAF = 'Draf';
+const KAMPUS_SENARAI = ["Ibu Pejabat JTM", "JMTI (Japan-Malaysia Technical Institute)", "PROTON Institute (Institut Teknologi Automotif Termaju PROTON)", "ADTEC JTM Kampus Batu Pahat", "ADTEC JTM Kampus Bintulu", "ADTEC JTM Kampus Bukit Katil", "ADTEC JTM Kampus Ipoh", "ADTEC JTM Kampus Jerantut", "ADTEC JTM Kampus Jitra", "ADTEC JTM Kampus Kangar", "ADTEC JTM Kampus Kemaman", "ADTEC JTM Kampus Kepala Batas", "ADTEC JTM Kampus Kota Bharu", "ADTEC JTM Kampus Kota Kinabalu", "ADTEC JTM Kampus Kota Samarahan", "ADTEC JTM Kampus Kuala Langat", "ADTEC JTM Kampus Kuala Lumpur", "ADTEC JTM Kampus Kuala Terengganu", "ADTEC JTM Kampus Kuantan", "ADTEC JTM Kampus Kulim", "ADTEC JTM Kampus Labuan", "ADTEC JTM Kampus Marang", "ADTEC JTM Kampus Mersing", "ADTEC JTM Kampus Miri", "ADTEC JTM Kampus Nibong Tebal", "ADTEC JTM Kampus Pasir Gudang", "ADTEC JTM Kampus Pedas", "ADTEC JTM Kampus Perai", "ADTEC JTM Kampus Sandakan", "ADTEC JTM Kampus Selandar", "ADTEC JTM Kampus Serian", "ADTEC JTM Kampus Shah Alam", "ADTEC JTM Kampus Taiping", "ADTEC JTM Kampus Tangkak"];
+const ID_HURUF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function janaId() {
+  let s = '';
+  for (let i = 0; i < 8; i++) s += ID_HURUF.charAt(Math.floor(Math.random() * ID_HURUF.length));
+  return s.slice(0, 4) + '-' + s.slice(4);
+}
+
+function kodSheet() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(SHEET_KOD);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_KOD);
+    sh.getRange(1, 1, 1, 2).setValues([['Kampus', 'ID Kampus']]).setFontWeight('bold').setBackground('#12305a').setFontColor('#ffffff');
+    sh.setFrozenRows(1); sh.setColumnWidth(1, 380); sh.setColumnWidth(2, 140);
+  }
+  // tambah ID bagi kampus yang belum ada
+  const last = sh.getLastRow();
+  const ada = last > 1 ? sh.getRange(2, 1, last - 1, 2).getDisplayValues() : [];
+  const nama = ada.map(r => r[0]), guna = new Set(ada.map(r => r[1]));
+  const baru = [];
+  KAMPUS_SENARAI.forEach(k => {
+    if (nama.indexOf(k) >= 0) return;
+    let id; do { id = janaId(); } while (guna.has(id));
+    guna.add(id); baru.push([k, id]);
+  });
+  if (baru.length) sh.getRange(sh.getLastRow() + 1, 1, baru.length, 2).setNumberFormat('@').setValues(baru);
+  return sh;
+}
+
+function senaraiKod() {
+  const sh = kodSheet();
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 2).getDisplayValues().map(r => ({ kampus: r[0], id: r[1] }));
+}
+
+function kampusDariId(id) {
+  id = String(id || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (id.length !== 8) return '';
+  const r = senaraiKod().find(x => x.id.replace('-', '') === id);
+  return r ? r.kampus : '';
+}
+
+function drafSheet() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(SHEET_DRAF);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_DRAF);
+    const h = ['Kampus', 'Tahun', 'Dikemas kini', 'Pegawai'].concat([1, 2, 3, 4].map(i => 'DATA_JSON_' + i));
+    sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold').setBackground('#12305a').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function drafCari(sh, kampus, tahun) {
+  const last = sh.getLastRow();
+  if (last < 2) return { row: -1, data: {}, time: '' };
+  const v = sh.getRange(2, 1, last - 1, 4 + JSON_COLS).getDisplayValues();
+  const i = v.findIndex(r => r[0] === kampus && Number(r[1]) === Number(tahun));
+  if (i < 0) return { row: -1, data: {}, time: '' };
+  let data = {};
+  try { data = JSON.parse(v[i].slice(4, 4 + JSON_COLS).join('')); } catch (err) { }
+  return { row: i + 2, data: data, time: v[i][2] };
+}
+
+function drafMuat(body) {
+  const kampus = kampusDariId(body.id);
+  if (!kampus) return out({ ok: false, error: 'ID Kampus tidak sah. Semak semula ID yang diberikan oleh urus setia.' });
+  const tahun = Number(body.tahun);
+  const d = drafCari(drafSheet(), kampus, tahun);
+  return out({ ok: true, kampus: kampus, tahun: tahun, data: d.data, time: d.time });
+}
+
+function drafSimpan(body) {
+  const kampus = kampusDariId(body.id);
+  if (!kampus) return out({ ok: false, error: 'ID Kampus tidak sah.' });
+  const tahun = Number(body.tahun);
+  if (!tahun) return out({ ok: false, error: 'Tahun tidak sah.' });
+  const sh = drafSheet();
+  const cur = drafCari(sh, kampus, tahun);
+  const data = cur.data || {};
+  const set = body.set || {}, clear = body.clear || [];
+  Object.keys(set).forEach(k => { data[k] = String(set[k]).slice(0, 20000); });
+  clear.forEach(k => { delete data[k]; });
+  data['asas.kampus'] = kampus; data['asas.tahun'] = String(tahun);
+  const json = JSON.stringify(data);
+  if (json.length > CHUNK * JSON_COLS) return out({ ok: false, error: 'Draf terlalu besar.' });
+  const parts = []; for (let i = 0; i < JSON_COLS; i++) parts.push(json.substr(i * CHUNK, CHUNK));
+  const now = Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm:ss');
+  const row = [kampus, tahun, now, safe(data['asas.penyedia'] || '')].concat(parts);
+  const r = cur.row > 0 ? cur.row : sh.getLastRow() + 1;
+  sh.getRange(r, 1, 1, row.length).setNumberFormat('@').setValues([row.map(String)]);
+  return out({ ok: true, kampus: kampus, tahun: tahun, data: data, time: now });
 }
 
 /* ---------------- Perkara 6: Peluang Penambahbaikan (helaian berasingan) ---------------- */
