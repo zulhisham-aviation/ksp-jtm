@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Borang Laporan KSP — JTM</title>
-  <link rel="stylesheet" href="../assets/style.css?v=60">
+  <link rel="stylesheet" href="../assets/style.css?v=61">
 </head>
 <body>
   <header class="top">
@@ -36,6 +36,20 @@
         <p class="data-year">📅 Laporan KSP <b id="yrK"></b> menilai <b>data tahun <span id="yrD"></span></b> (Januari – Disember).</p>
         <p>Sila lengkapkan laporan KSP kampus anda. Draf disimpan secara automatik dalam pelayar ini — anda boleh tutup dan sambung semula kemudian.
           Medan bertanda <b class="req">*</b> wajib diisi. Peratus dikira secara automatik.</p>
+        <div class="idbox">
+          <div id="idOff">
+            <div class="idrow"><label for="idIn"><b>ID Kampus</b></label>
+              <input id="idIn" type="text" placeholder="contoh: AB2C-DE3F" maxlength="9" autocomplete="off" spellcheck="false">
+              <button type="button" class="btn primary" id="idGo">Sambung</button></div>
+            <p class="small muted">Masukkan ID Kampus yang diberikan oleh urus setia. Draf akan disimpan dalam talian, dan sesiapa dari kampus anda boleh menyambung isian di komputer lain dengan ID yang sama.</p>
+            <p class="small err" id="idErr"></p>
+          </div>
+          <div id="idOn" hidden>
+            <div class="idrow">✅ Disambung: <b id="idKampus"></b> · ID <code id="idShow"></code>
+              <button type="button" class="btn tiny ghost" id="idOut">Tukar ID</button></div>
+            <p class="small muted">Draf disimpan dalam talian secara automatik. Buka borang ini di mana-mana komputer dan masukkan ID yang sama untuk menyambung.</p>
+          </div>
+        </div>
         <p class="muted small">Jika kampus anda menghantar semula, hantaran terkini akan menggantikan hantaran sebelumnya bagi tahun yang sama. Bagi Ibu Pejabat JTM, setiap hantaran disimpan sebagai laporan berasingan.</p>
       </div>
       <div id="sections"></div>
@@ -54,9 +68,9 @@
     </div>
   </div>
 
-  <script src="../assets/config.js?v=60"></script>
-  <script src="../assets/schema.js?v=60"></script>
-  <script src="../assets/render.js?v=60"></script>
-  <script src="../assets/form.js?v=60"></script>
+  <script src="../assets/config.js?v=61"></script>
+  <script src="../assets/schema.js?v=61"></script>
+  <script src="../assets/render.js?v=61"></script>
+  <script src="../assets/form.js?v=61"></script>
 </body>
 </html>
