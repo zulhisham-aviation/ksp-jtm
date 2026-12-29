@@ -225,6 +225,23 @@
     if (document.visibilityState !== "visible" || !ID || syncing) return;
     try { const res = await api({ action: "draftLoad", id: ID, tahun: year }); if (res.ok) { gabungJauh(res.data || {}, snap); snap = res.data || {}; simpanSnap(snap); } } catch (e) { }
   });
+  // butang Simpan: simpan sekarang ke pelayan supaya boleh disambung di komputer lain
+  document.getElementById("btnSimpan").onclick = async () => {
+    const d = collect(); persist(d);
+    if (!ID) {
+      return modal("Masukkan ID Kampus dahulu", "<p>Draf sudah disimpan dalam pelayar ini. Untuk menyambung di komputer lain, masukkan <b>ID Kampus</b> di bahagian atas borang dan tekan <b>Sambung</b>. Draf akan disimpan dalam talian.</p><p class='small muted'>ID Kampus diberikan oleh urus setia.</p>",
+        [{ label: "Tutup" }, { label: "Masukkan ID", primary: true, fn: () => { const i = document.getElementById("idIn"); window.scrollTo({ top: i.getBoundingClientRect().top + window.scrollY - 140, behavior: "smooth" }); setTimeout(() => i.focus(), 400); } }]);
+    }
+    const btn = document.getElementById("btnSimpan"); btn.disabled = true; btn.textContent = "Menyimpan…";
+    clearTimeout(syncT);
+    for (let i = 0; i < 20 && syncing; i++) await new Promise(r => setTimeout(r, 300));
+    await sync();
+    btn.disabled = false; btn.textContent = "💾 Simpan";
+    const ok = /^Disimpan dalam talian/.test(document.getElementById("saveState").textContent);
+    modal(ok ? "Draf disimpan" : "Belum disimpan dalam talian",
+      ok ? `<p>Draf <b>${R.esc(KAMPUS_ID)}</b> (KSP ${year}) sudah disimpan dalam talian.</p><p>Untuk menyambung di komputer lain, buka borang dan masukkan ID Kampus <b>${R.esc(ID)}</b>.</p>`
+         : "<p>Tiada sambungan internet. Draf masih selamat dalam pelayar ini dan akan disimpan dalam talian secara automatik apabila sambungan pulih.</p>");
+  };
   if (connected && localStorage.getItem(ID_KEY)) { ID = localStorage.getItem(ID_KEY); paparId(); muatDalamTalian(false); }
 
   /* ---------- modal ---------- */
