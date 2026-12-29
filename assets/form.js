@@ -60,9 +60,11 @@
     progress(d);
     clearTimeout(timer);
     timer = setTimeout(() => {
-      if (persist(d)) document.getElementById("saveState").textContent = "Draf disimpan " + new Date().toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit" });
+      if (persist(d) && !ID) document.getElementById("saveState").textContent = "Draf disimpan " + jam();
+      if (ID) jadualSync();
     }, 600);
   }
+  const jam = () => new Date().toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit" });
 
   form.addEventListener("input", update);
   form.addEventListener("change", e => {
@@ -76,6 +78,7 @@
       next["asas.tahun"] = String(year);
       render(next);
       document.querySelectorAll(".sec").forEach(s => io.observe(s));
+      if (ID) muatDalamTalian(false);
       return;
     }
     update();
@@ -111,6 +114,118 @@
 
   render(Object.assign(store(), { "asas.tahun": String(year) }));
   document.querySelectorAll(".sec").forEach(s => io.observe(s));
+
+  /* ---------- ID Kampus: draf dalam talian (boleh disambung di komputer lain) ---------- */
+  const ID_KEY = "ksp-id-kampus";
+  let ID = "", KAMPUS_ID = "", snap = {}, syncT = null, syncing = false, lagi = false;
+  const snapKey = y => `ksp-snap-${y}`;
+  const muatSnap = () => { try { return JSON.parse(localStorage.getItem(snapKey(year)) || "null"); } catch (e) { return null; } };
+  const simpanSnap = d => { try { localStorage.setItem(snapKey(year), JSON.stringify(d)); } catch (e) { } };
+  const stat = t => { document.getElementById("saveState").textContent = t; };
+  async function api(body) {
+    const r = await fetch(C.APPS_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+    return r.json();
+  }
+  function beza(cur, base) {
+    const set = {}, clear = [];
+    Object.keys(cur).forEach(k => { if (cur[k] !== base[k]) set[k] = cur[k]; });
+    Object.keys(base).forEach(k => { if (!(k in cur)) clear.push(k); });
+    return { set, clear, kosong: !Object.keys(set).length && !clear.length };
+  }
+  function kunciKampus() {
+    const el = form.querySelector('[name="asas.kampus"]');
+    if (!el) return;
+    if (ID) { el.value = KAMPUS_ID; el.disabled = true; el.title = "Ditetapkan oleh ID Kampus"; } else { el.disabled = false; el.title = ""; }
+  }
+  function papar(d) {
+    const y = window.scrollY;
+    render(d); kunciKampus(); document.querySelectorAll(".sec").forEach(s => io.observe(s));
+    window.scrollTo(0, y);
+  }
+  // masukkan perubahan pegawai lain ke dalam borang tanpa mengganggu medan yang sedang diubah di sini
+  function gabungJauh(serverD, rujukan) {
+    const cur = collect();
+    const kunci = new Set([...Object.keys(serverD), ...Object.keys(rujukan)]);
+    const ubah = [...kunci].filter(k => serverD[k] !== rujukan[k] && cur[k] === rujukan[k]);
+    if (!ubah.length) return;
+    const d = Object.assign({}, cur);
+    ubah.forEach(k => { if (serverD[k] === undefined) delete d[k]; else d[k] = serverD[k]; });
+    const perluRender = ubah.some(k => /\.__n$/.test(k) || !form.querySelector(`[name="${CSS.escape(k)}"]`));
+    if (perluRender) papar(d);
+    else ubah.forEach(k => form.querySelectorAll(`[name="${CSS.escape(k)}"]`).forEach(el => {
+      if (el.type === "radio") el.checked = el.value === d[k]; else el.value = d[k] === undefined ? "" : d[k];
+    }));
+    persist(collect()); R.refreshCalcs(form, collect()); progress(collect());
+  }
+  function jadualSync(ms) { clearTimeout(syncT); syncT = setTimeout(sync, ms || 2500); }
+  async function sync() {
+    if (!ID) return;
+    if (syncing) { lagi = true; return; }
+    const sent = collect();
+    const b = beza(sent, snap);
+    if (b.kosong) { stat("Disimpan dalam talian " + jam()); return; }
+    syncing = true; stat("Menyimpan dalam talian…");
+    try {
+      const res = await api({ action: "draftSave", id: ID, tahun: year, set: b.set, clear: b.clear });
+      if (!res.ok) throw new Error(res.error || "Gagal");
+      gabungJauh(res.data, sent);
+      snap = res.data; simpanSnap(snap);
+      stat("Disimpan dalam talian " + jam());
+    } catch (e) {
+      stat("Tiada sambungan — draf disimpan dalam pelayar, akan cuba semula");
+      jadualSync(15000);
+    } finally {
+      syncing = false;
+      if (lagi) { lagi = false; jadualSync(500); }
+    }
+  }
+  // muat draf dalam talian bagi tahun semasa dan gabungkan dengan isian yang belum sempat disimpan
+  async function muatDalamTalian(baru) {
+    stat("Memuatkan draf dalam talian…");
+    let res;
+    try { res = await api({ action: "draftLoad", id: ID, tahun: year }); }
+    catch (e) { stat("Tiada sambungan — guna draf dalam pelayar"); kunciKampus(); return false; }
+    if (!res.ok) { stat(""); return res; }
+    KAMPUS_ID = res.kampus;
+    const S = res.data || {}, L = collect(), base = baru ? null : muatSnap();
+    let merged;
+    if (base) {                       // gunakan draf pelayan + perubahan tempatan yang belum dihantar
+      const b = beza(L, base); merged = Object.assign({}, S, b.set); b.clear.forEach(k => delete merged[k]);
+    } else {                          // kali pertama di komputer ini: draf pelayan diutamakan, medan kosong diisi daripada pelayar
+      merged = Object.assign({}, L, S);
+      if (L["asas.kampus"] && L["asas.kampus"] !== res.kampus && Object.keys(S).length) merged = Object.assign({}, S);
+    }
+    merged["asas.kampus"] = res.kampus; merged["asas.tahun"] = String(year);
+    snap = S; simpanSnap(S); persist(merged); papar(merged);
+    paparId(); jadualSync(300);
+    return res;
+  }
+  function paparId() {
+    document.getElementById("idOff").hidden = !!ID;
+    document.getElementById("idOn").hidden = !ID;
+    if (ID) { document.getElementById("idKampus").textContent = KAMPUS_ID; document.getElementById("idShow").textContent = ID; }
+  }
+  document.getElementById("idGo").onclick = async () => {
+    const v = document.getElementById("idIn").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const err = document.getElementById("idErr"); err.textContent = "";
+    if (v.length !== 8) { err.textContent = "ID Kampus mengandungi 8 aksara, contoh: AB2C-DE3F."; return; }
+    if (!connected) { err.textContent = "Borang belum disambung ke pelayan."; return; }
+    const id = v.slice(0, 4) + "-" + v.slice(4);
+    const btn = document.getElementById("idGo"); btn.disabled = true; btn.textContent = "Menyemak…";
+    const prev = ID; ID = id;
+    const res = await muatDalamTalian(true);
+    btn.disabled = false; btn.textContent = "Sambung";
+    if (!res || !res.ok) { ID = prev; err.textContent = (res && res.error) || "Tiada sambungan internet. Cuba lagi."; kunciKampus(); return; }
+    localStorage.setItem(ID_KEY, ID);
+  };
+  document.getElementById("idIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); document.getElementById("idGo").click(); } });
+  document.getElementById("idOut").onclick = () => modal("Tukar ID Kampus?", "<p>Borang di komputer ini akan berhenti menyimpan draf dalam talian. Draf yang sudah disimpan dalam talian tidak terjejas dan boleh dibuka semula dengan ID yang sama.</p>",
+    [{ label: "Batal" }, { label: "Ya, tukar", primary: true, fn: () => { ID = ""; KAMPUS_ID = ""; localStorage.removeItem(ID_KEY); paparId(); kunciKampus(); stat(""); } }]);
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState !== "visible" || !ID || syncing) return;
+    try { const res = await api({ action: "draftLoad", id: ID, tahun: year }); if (res.ok) { gabungJauh(res.data || {}, snap); snap = res.data || {}; simpanSnap(snap); } } catch (e) { }
+  });
+  if (connected && localStorage.getItem(ID_KEY)) { ID = localStorage.getItem(ID_KEY); paparId(); muatDalamTalian(false); }
 
   /* ---------- modal ---------- */
   function modal(title, body, actions) {

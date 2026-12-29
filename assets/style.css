@@ -185,3 +185,13 @@ output.calc { display: inline-block; min-width: 70px; padding: 7px 9px; backgrou
 .fields.kpi2-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
 .fields.kpi2-grid .fld.span2 { grid-column: 1 / -1; }
 @media (max-width: 700px) { .fields.kpi2-grid { grid-template-columns: 1fr; } }
+
+/* ID Kampus */
+.idbox { border: 1px solid #cfdcee; background: #f4f8fd; border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+.idbox .idrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.idbox input#idIn { width: 180px; text-transform: uppercase; letter-spacing: .08em; font-family: ui-monospace, Menlo, Consolas, monospace; padding: 8px 10px; }
+.idbox code { background: #fff; border: 1px solid #cfdcee; padding: 2px 6px; border-radius: 5px; letter-spacing: .06em; }
+.idbox p { margin: 6px 0 0; }
+.idbox .err { color: #b42318; min-height: 0; }
+.idbox .err:empty { display: none; }
+select:disabled { background: #eef2f7; color: #12305a; opacity: 1; }

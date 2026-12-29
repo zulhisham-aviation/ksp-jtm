@@ -330,6 +330,20 @@
     download(`Penambahbaikan_KSP_${tahun}.csv`, "\ufeff" + lines.map(l => l.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n"), "text/csv");
   };
 
+  /* ---------- ID Kampus (untuk diedarkan kepada kampus) ---------- */
+  $("btnKod").onclick = async () => {
+    if (demo) return modal("ID Kampus", "<p>Tidak tersedia dalam mod contoh.</p>");
+    modal("ID Kampus", "<p>Memuatkan…</p>");
+    try {
+      const res = await fetch(`${C.APPS_SCRIPT_URL}?action=kod&key=${encodeURIComponent(sessionStorage.getItem("ksp-key") || "")}`).then(r => r.json());
+      if (!res.ok) throw new Error(res.error);
+      const t = res.kod.map(x => `${x.kampus}\t${x.id}`).join("\n");
+      modal("ID Kampus", `<p class="small muted">Edarkan ID kepada kampus masing-masing sahaja. Dengan ID ini, draf borang disimpan dalam talian dan boleh disambung di komputer lain. Senarai yang sama ada dalam helaian <b>ID Kampus</b> di Google Sheet.</p>
+        <div class="tbl-wrap" style="max-height:52vh;overflow:auto"><table class="tbl"><thead><tr><th>Kampus</th><th>ID Kampus</th></tr></thead><tbody>${res.kod.map(x => `<tr><td>${R.esc(x.kampus)}</td><td><code>${R.esc(x.id)}</code></td></tr>`).join("")}</tbody></table></div>`,
+        [{ label: "Salin senarai", fn: () => navigator.clipboard && navigator.clipboard.writeText(t) }, { label: "Tutup", primary: true }]);
+    } catch (e) { modal("ID Kampus", `<p>Gagal memuatkan: ${R.esc(e.message || "ralat")}</p>`); }
+  };
+
   /* ---------- data contoh ---------- */
   function sample() {
     let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
