@@ -181,9 +181,10 @@
           type: "ratio", id: "kpi1", target: 92, pic: "BPL/BPPL", total: true, kpi: true, label: "Pengambilan",
           title: "1. Pengambilan pelajar sepenuh masa mencapai 92% daripada sasaran",
           parts: [
-            { k: "s1", label: `Sesi 1/${D}`, x: "Bil. Sasaran Pengambilan (X1)", y: "Bil. Pengambilan Pelajar (Y1)" },
-            { k: "s2", label: `Sesi 2/${D}`, x: "Bil. Sasaran Pengambilan (X2)", y: "Bil. Pengambilan Pelajar (Y2)" }
+            { k: "s1", label: `Sesi 1/${D}`, x: "Bil. Sasaran Pengambilan (X)", y: "Bil. Pengambilan Pelajar (Y)" },
+            { k: "s2", label: `Sesi 2/${D}`, x: "Bil. Sasaran Pengambilan (X)", y: "Bil. Pengambilan Pelajar (Y)" }
           ],
+          formula: "(Jumlah Y ÷ Jumlah X) × 100%",
           extras: [TA("tindakan", "Program yang tidak capai 92% & tindakan yang diambil")]
         },
         {

@@ -71,7 +71,7 @@
           <td>${input(`${b.id}.${p.k}_x`, fx, data, mode)}</td><td>${input(`${b.id}.${p.k}_y`, fy, data, mode)}</td>${b.direct ? `<td>${input(`${b.id}.${p.k}_pd`, { kind: "number" }, data, mode)}</td>` : ""}
           <td><output class="calc" data-calc="${b.id}.${p.k}_pct" data-unit="%">–</output></td></tr>`;
       });
-      if (b.total) h += `<tr class="total"><th class="rowh">Peratus Pencapaian Tahunan<br><small>((Y1+Y2)/(X1+X2)) × 100%</small></th><td></td><td></td>${b.direct ? `<td>${input(`${b.id}.total_pd`, { kind: "number" }, data, mode)}</td>` : ""}<td><output class="calc" data-calc="${b.id}.total_pct" data-unit="%">–</output></td></tr>`;
+      if (b.total) h += `<tr class="total"><th class="rowh">Peratus Pencapaian Tahunan<br><small>${esc(b.formula || "((Y1+Y2)/(X1+X2)) × 100%")}</small></th><td></td><td></td>${b.direct ? `<td>${input(`${b.id}.total_pd`, { kind: "number" }, data, mode)}</td>` : ""}<td><output class="calc" data-calc="${b.id}.total_pct" data-unit="%">–</output></td></tr>`;
       h += `</tbody></table></div>`;
       if (b.extras) h += `<div class="fields">` + b.extras.map(f => `<label class="fld ${f.kind === "textarea" ? "span2" : ""}"><span>${esc(f.label)}${f.unit ? ` (${f.unit})` : ""}</span>${input(`${b.id}.${f.id}`, f, data, mode)}</label>`).join("") + `</div>`;
     } else if (b.type === "grid" || b.type === "dyn") {
