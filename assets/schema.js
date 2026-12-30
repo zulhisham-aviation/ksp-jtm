@@ -276,12 +276,14 @@
           fields: [N("pct", "Peratus pelajar dinilai Cemerlang, Baik & Memuaskan oleh majikan", { unit: "%", max: 100 }), TA("kesimpulan", "Kesimpulan kajian")]
         },
         {
-          type: "fields", id: "k4", label: "Kajian IKON", target: 100, main: "pct", pic: "BPP/Pengarah ADTEC JTM",
+          type: "fields", id: "k4", cls: "kpi2-grid", label: "Kajian IKON", target: 20, main: "pct", pic: "BPP/Pengarah ADTEC JTM",
           title: "4. Kajian Indikasi Kompetensi Online (IKON)",
-          note: "Pencapaian = (Bil. pengajar dicerap / 20 orang) × 100%",
-          fields: [N("dicerap", "Bil. pengajar dicerap"),
-            N("pctd", "atau Peratus pencapaian terus (jika tiada bilangan)", { unit: "%" }),
-            { id: "pct", label: "Pencapaian", kind: "calc", unit: "%", calc: g => g("dicerap") !== null ? pct(g("dicerap"), 20) : g("pctd") },
+          note: "Nota:\nPeratus pengajar dicerap = (Bilangan pengajar dicerap ÷ Jumlah pengajar) × 100%\nSasaran: 20% pengajar dicerap setahun",
+          fields: [N("jumlah", "Jumlah pengajar"),
+            N("dicerap", "Bilangan pengajar dicerap"),
+            { id: "pct", label: "Pencapaian (%)", kind: "calc", unit: "%", calc: g => g("jumlah") ? pct(g("dicerap") || 0, g("jumlah")) : null },
+            // hanya dipaparkan bagi laporan yang diisi dengan format lama (peratus terus)
+            { id: "lama_pctd", label: "Peratus pencapaian (format lama)", kind: "calc", unit: "%", hideEmpty: true, calc: g => g("jumlah") ? null : g("pctd") },
             TA("kesimpulan", "Kesimpulan kajian")]
         },
         {
