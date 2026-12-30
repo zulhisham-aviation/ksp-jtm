@@ -88,7 +88,7 @@
       blocks: [
         {
           type: "grid", id: "aduan_ringkas", title: `3.1.1 (i) Ringkasan aduan ${D} mengikut kategori & tempoh selesai`,
-          note: "Data melalui SISPAA, SPePL, e-mel, borang aduan dan saluran lain.",
+          note: "Data melalui SISPAA, e-mel, borang aduan dan saluran lain.",
           rowHead: "Kategori Aduan",
           rows: ["Biasa ≤ 7 Hari", "Biasa ≤ 15 Hari", "Kompleks > 15 Hari"],
           cols: [N("selesai", "Bil. Aduan Selesai"), N("tidak", "Bil. Aduan Tidak Selesai")],
